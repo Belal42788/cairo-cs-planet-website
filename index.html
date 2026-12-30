@@ -160,6 +160,7 @@ footer p{font-size:14.5px;line-height:1.9;max-width:680px;margin:0 auto;font-wei
  :root{--bar-h:68px}
  .bar-inner{flex-wrap:nowrap;align-content:center;padding:10px 12px 10px 84px;gap:8px}
  .searchbox{flex:1 1 auto;margin-left:0;height:48px}
+ .searchbox input::placeholder{font-size:14px}
  .filters{padding:8px 12px 12px}
  .filters .fwrap{flex:1 1 0}
  .filters select{min-width:0;height:48px;padding:0 4px 0 22px;font-size:13px}
@@ -257,8 +258,8 @@ html{background:#082078}
 <div class="topbar" id="topbar" aria-hidden="true" inert>
   <div class="bar-inner">
     <form class="searchbox" id="searchForm" role="search">
-      <label class="sr-only" for="q">ابحث عن مادة أو كود أو دكتور</label>
-      <input id="q" name="q" type="search" placeholder="ابحث عن مادة أو دكتور…" autocomplete="off">
+      <label class="sr-only" for="q">دوّر باسم المادة أو الدكتور</label>
+      <input id="q" name="q" type="search" placeholder="دوّر باسم المادة أو الدكتور…" autocomplete="off">
       <button type="submit">ابحث</button>
     </form>
     <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filtersPanel" aria-label="إظهار فلاتر القسم والسنة والنوع" title="الفلاتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/></svg></button>
@@ -404,7 +405,7 @@ if(location.protocol!=='file:'){
     endY=(mobile?16:15)-(6/927.9*startW)*endScale;
     travel=mobile?200:240;
     logo.style.width=startW+'px';
-    document.getElementById('q').placeholder=mobile?'ابحث…':'ابحث عن مادة أو دكتور…';
+    document.getElementById('q').placeholder='دوّر باسم المادة أو الدكتور…';
     logo.style.left=startX+'px';
     logo.style.top=startY+'px';
   }
