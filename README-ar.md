@@ -36,3 +36,10 @@
   3. للمزامنة اليومية التلقائية: إنشاء ريبو عام `cairo-cs-planet-website` على GitHub ورفع محتويات هذا المجلد (بما فيها `.github/workflows/sync-playlists.yml`)، وإضافة سر `YOUTUBE_API_KEY`، ثم ربط مشروع Cloudflare Pages بالريبو (Git integration) عشان كل تحديث يومي يعيد النشر لوحده.
   4. تشغيل workflow المزامنة مرة يدويًا للتحقق قبل الاعتماد على الجدولة اليومية.
 - بديل الربط من Muse: رابط توصيل Cloudflare https://agent.meta.ai/connectors/connect/cloudflare (صلاحياته قراءة فقط، لا ينشر وحده).
+
+## الحالة النهائية 2026-12-30: المزامنة من غير سر يوتيوب
+- الموقع live على https://cairo-cs-planet.pages.dev والريبو https://github.com/Belal42788/cairo-cs-planet-website
+- المزامنة اليومية لا تحتاج مفتاح YouTube API ولا أي سر: `sync_playlists.py` يستخدم أداة yt-dlp العامة لجلب قوائم القناة العامة (109 قائمة عند الاختبار، نفس المعرفات والترتيب والعدد).
+- `.github/workflows/sync-playlists.yml` يعمل يوميًا 03:17 UTC ويدويًا، ويثبّت yt-dlp، ويحدّث `playlists-live.json` فقط عند وجود تغيير، فيعيد Cloudflare Pages النشر من الريبو.
+- حماية: لو رجع أقل من 50 قائمة (حظر/رد ناقص) السكريبت يقف من غير ما يمس الملف.
+- القائمة الجديدة تظهر باسمها وصورتها وعدد فيديوهاتها؛ تصنيفها قسم/سنة/نوع يفضل يدويًا لاحقًا لدقة الفلاتر.

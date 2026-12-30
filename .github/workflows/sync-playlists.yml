@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "17 3 * * *"   # daily 03:17 UTC
   workflow_dispatch:
+  push:
+    paths:
+      - "sync_playlists.py"
+      - ".github/workflows/sync-playlists.yml"
 permissions:
   contents: write
 jobs:
@@ -13,13 +17,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install yt-dlp (public tool, no YouTube API key/secret)
+        run: pip install --upgrade yt-dlp
       - name: Fetch public playlists
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python3 sync_playlists_api.py
+        run: python3 sync_playlists.py
       - name: Commit if changed
         run: |
           git config user.name "playlist-sync"
           git config user.email "actions@github.com"
           git add playlists-live.json
-          git diff --cached --quiet || git commit -m "Sync playlists from YouTube" && git push
+          if git diff --cached --quiet; then
+            echo "No playlist changes."
+          else
+            git commit -m "Sync playlists from YouTube"
+            git push
+          fi
