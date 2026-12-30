@@ -391,12 +391,12 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
 .card .watch a{padding:9px 8px;font-size:14px;border-radius:10px}
 .card .matlinks{gap:6px;margin-top:7px}
 .card .matlinks a{padding:7px 4px;font-size:13px;border-radius:10px}
-@media(max-width:640px){.grid,.doc-page-grid{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:640px){.grid,.doc-page-grid{grid-template-columns:1fr;gap:16px}}
 @media(max-width:430px){
- .grid,.doc-page-grid{grid-template-columns:1fr 1fr;gap:10px}
- .card .body{padding:8px 9px 10px;gap:5px}
- .card .doc-ava{width:28px;height:28px;flex-basis:28px}
- .card .doc-name{font-size:12.5px}
+ .grid,.doc-page-grid{grid-template-columns:1fr;gap:16px}
+ .card .body{padding:10px 12px 12px;gap:6px}
+ .card .doc-ava{width:36px;height:36px;flex-basis:36px}
+ .card .doc-name{font-size:14.5px}
  .card .doctor .doc-row{gap:6px}
  .card .watch{padding-top:6px}
  .card .watch a{padding:8px 4px;font-size:12.5px;gap:5px}
@@ -412,6 +412,20 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
 .contact-icons.big{justify-content:center;gap:16px;margin-top:6px}
 .contact-icons.big a{width:54px;height:54px}
 .contact-icons.big a svg{width:30px;height:30px}
+/* Bilal 2026-12-30 batch: footer links were navy on navy (faint);
+   one place collecting every Telegram link; one card per row on phone. */
+footer .matlinks a{background:rgba(255,255,255,.12);border:1.5px solid rgba(190,242,60,.65);color:#fff}
+footer .matlinks a:hover{background:var(--lime,#BEF23C);color:#082078}
+body.doctor-open .tg-sec{display:none!important}
+.tg-sec{background:linear-gradient(180deg,#082078,#0945C7);padding:44px 22px 52px;text-align:center}
+.tg-sec h2{color:#fff;margin:0 0 8px;font-size:clamp(24px,4vw,34px)}
+.tg-sec .sub{color:#eef3ff;margin:0 auto 22px;max-width:680px;line-height:1.9;font-weight:700}
+.tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;max-width:1240px;margin:0 auto;text-align:right}
+.tg-grid a{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1.5px solid rgba(190,242,60,.5);border-radius:14px;padding:12px 14px;color:#fff;text-decoration:none;font-weight:800;line-height:1.5}
+.tg-grid a:hover,.tg-grid a:focus-visible{background:rgba(255,255,255,.18);border-color:var(--lime,#BEF23C)}
+.tg-grid .tg-ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lime,#BEF23C);color:#082078;display:flex;align-items:center;justify-content:center}
+.tg-grid .tg-ic svg{width:19px;height:19px}
+.tg-grid small{display:block;color:var(--lime,#BEF23C);font-weight:800}
 </style>
 </head>
 <body>
@@ -463,6 +477,12 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
   <div class="doc-grid" id="docGrid"></div>
 </section>
 
+
+<section class="tg-sec" id="telegram">
+  <h2>كل لينكات التيليجرام</h2>
+  <p class="sub">جروبات التيليجرام بتاعة المواد كلها متجمعة هنا في مكان واحد، دوس على المادة وادخل الجروب بتاعها على طول.</p>
+  <div class="tg-grid" id="tgGrid"></div>
+</section>
 
 <footer>
   <div class="slog">علم يُنتفع به</div>
@@ -537,6 +557,7 @@ function openDoctor(k){
     ${e.lists.length?`<h3 class="doc-playlists-title">قوائم الفيديوهات اللي شرحها</h3><div class="doc-page-grid">${e.lists.map(card).join('')}</div>`:'<p style="color:#cfe0ff;line-height:1.8;text-align:center">مفيش قوائم فيديوهات باسمه في القناة، دي بيانات التواصل بس.</p>'}`;
   page.hidden=false;
   document.body.classList.add('doctor-open');
+  dispatchEvent(new Event('doctor-route'));
   document.title=e.name+' — Cairo CS Planet';
   scrollTo(0,0);
 }
@@ -551,6 +572,7 @@ function closeDoctor(){
     else if(location.hash==='#top'||location.hash==='#subjects')scrollTo(0,0);
     else if(savedHomeScroll!=null)scrollTo(0,savedHomeScroll);
   }
+  dispatchEvent(new Event('doctor-route'));
 }
 function routeDoctor(){
   const m=location.hash.match(/^#doctor=(.+)$/);
@@ -634,6 +656,23 @@ document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click'
 document.getElementById('resetBtn').addEventListener('click',()=>{qInput.value='';selDept.value='الكل';selYear.value='الكل';selType.value='الكل';apply();});
 document.getElementById('heroCta').addEventListener('click',()=>{document.getElementById('subjects').scrollIntoView({behavior:'smooth'});setTimeout(()=>qInput.focus({preventScroll:true}),650);});
 apply(false);
+/* Every Telegram link in one place (Bilal 2026-12-30): built from the
+   same TG map the cards use, one entry per subject + link, by year. */
+(function renderTelegram(){
+  const seen=new Set(),items=[];
+  DATA.forEach(d=>{
+    (d.code?d.code.split(/\s*&\s*|\//):[]).forEach(c=>{
+      (TG[c.trim()]||[]).forEach(u=>{
+        const k=d.subject+'|'+u; if(seen.has(k))return; seen.add(k);
+        items.push({subject:d.subject,code:c.trim(),year:d.year||0,url:u});
+      });
+    });
+  });
+  items.sort((a,b)=>a.year-b.year||a.subject.localeCompare(b.subject));
+  const ic='<span class="tg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18.4 7c.4-.3-.1-.5-.6-.2L7.3 13.4 2.8 12c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.3.8z"/></svg></span>';
+  document.getElementById('tgGrid').innerHTML=items.map(x=>
+    `<a href="${x.url}" target="_blank" rel="noopener">${ic}<span>${esc(x.subject)}<small>${esc(x.code)}${x.year?' · '+yearName(x.year):''}</small></span></a>`).join('');
+})();
 /* Auto-sync hook: when the site is hosted, a scheduled job publishes
    playlists-live.json next to this file (from the YouTube Data API).
    Any public playlist not baked in below appears automatically.
@@ -653,8 +692,10 @@ if(location.protocol!=='file:'){
 (function(){
   const logo=document.getElementById('siteLogo'), bar=document.getElementById('topbar');
   function measure(){
+    if(document.body.classList.contains('doctor-open'))return;
     const cs=getComputedStyle(logo);
     const w=logo.offsetWidth, h=logo.offsetHeight;
+    if(!w||!h)return;
     const left=parseFloat(cs.left)||0, top=parseFloat(cs.top)||0;
     const mobile=innerWidth<=860;
     const targetW=mobile?48:64, targetLeft=mobile?12:18;
@@ -665,8 +706,8 @@ if(location.protocol!=='file:'){
     logo.style.setProperty('--dock-s',scale);
   }
   let shown=null;
-  function setBar(show,instant){
-    if(show===shown)return;
+  function setBar(show,instant,force){
+    if(show===shown&&!force)return;
     shown=show;
     if(instant){logo.classList.add('no-anim');bar.classList.add('no-anim');}
     bar.classList.toggle('bar-show',show);
@@ -679,9 +720,16 @@ if(location.protocol!=='file:'){
     }));
   }
   function update(){
+    if(document.body.classList.contains('doctor-open'))return;
     if(scrollY>24)setBar(true);
     else if(scrollY<8)setBar(false);
   }
+  addEventListener('doctor-route',()=>{
+    if(document.body.classList.contains('doctor-open'))return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      measure(); setBar(scrollY>24,true,true);
+    }));
+  });
   measure();
   setBar(scrollY>24,true); /* restored scroll: docked instantly, no flight */
   addEventListener('scroll',update,{passive:true});
