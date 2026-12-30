@@ -1,0 +1,25 @@
+name: Sync playlists from YouTube
+on:
+  schedule:
+    - cron: "17 3 * * *"   # daily 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch public playlists
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 sync_playlists_api.py
+      - name: Commit if changed
+        run: |
+          git config user.name "playlist-sync"
+          git config user.email "actions@github.com"
+          git add playlists-live.json
+          git diff --cached --quiet || git commit -m "Sync playlists from YouTube" && git push
