@@ -377,6 +377,17 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
 .to-top:hover,.to-top:focus-visible{background:#fff;outline:none}
 @media(max-width:520px){.to-top{left:14px;width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
+/* Bilal 2026-12-30: subject name is already on the cover, so the card body
+   starts with the explainers; code + video count sit at the bottom. */
+.card .body{gap:9px;padding-top:14px}
+.card .doctor{gap:8px}
+.card .doctor .doc-row{display:flex;align-items:center;gap:11px;background:#eef3ff;border:1px solid #d7e2ff;border-radius:14px;padding:6px 10px}
+.card .doc-ava{width:44px;height:44px;flex-basis:44px}
+.card .doc-name{color:#082078;font-size:16px;line-height:1.45}
+.card .meta{padding-inline:2px}
+.card .code-row{margin-top:auto;padding-top:11px;border-top:1px solid #e3eaff;justify-content:space-between}
+.card .vcount{font-size:14px}
+.card .watch{margin-top:4px;padding-top:0}
 </style>
 </head>
 <body>
@@ -540,10 +551,10 @@ function card(d){
   return `<article class="card" data-dept="${esc(d.dept)}">
     <a class="cover" href="${url}" target="_blank" rel="noopener" aria-label="افتح قائمة فيديوهات ${esc(d.subject)}"><img src="${d.img}" alt="غلاف ${esc(d.subject)}" loading="lazy" width="640" height="360"></a>
     <div class="body">
-      <div class="code-row">${d.code?`<span class="code">${esc(d.code)}</span>`:''}<span class="vcount">${d.count===1?'فيديو واحد':d.count+' فيديو'}</span></div>
-      <h3>${esc(d.subject)}</h3><div class="underline"></div>
+      <h3 class="sr-only">${esc(d.subject)}</h3>
       ${d.doctors&&d.doctors.length?`<div class="doctor">${d.doctors.map(docRow).join('')}</div>`:''}
       <div class="meta">${esc(d.dept)} · ${yearName(d.year)} · ${esc(d.type)}</div>
+      <div class="code-row">${d.code?`<span class="code">${esc(d.code)}</span>`:'<span></span>'}<span class="vcount">${d.count===1?'فيديو واحد':d.count+' فيديو'}</span></div>
       <div class="watch"><a href="${url}" target="_blank" rel="noopener"><span class="tri" aria-hidden="true"></span>افتح قائمة الفيديوهات</a></div>
       <div class="matlinks">${(d.code?d.code.split(/\s*&\s*|\//):[]).flatMap(c=>TG[c.trim()]||[]).filter((v,i,a)=>a.indexOf(v)===i).map(u=>`<a href="${u}" target="_blank" rel="noopener">تيليجرام المادة</a>`).join('')}${DRIVE_YEAR[d.year]?`<a href="${DRIVE_YEAR[d.year]}" target="_blank" rel="noopener">درايف ${yearName(d.year)}</a>`:''}</div>
     </div></article>`;
