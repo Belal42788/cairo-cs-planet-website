@@ -388,6 +388,8 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
 .card .code-row{margin-top:auto;padding-top:11px;border-top:1px solid #e3eaff;justify-content:space-between}
 .card .vcount{font-size:14px}
 .card .watch{margin-top:4px;padding-top:0}
+/* Bilal 2026-12-30: card body is only explainer names + YouTube/Telegram/Drive links. */
+.card .watch{margin-top:auto;padding-top:12px}
 </style>
 </head>
 <body>
@@ -553,8 +555,6 @@ function card(d){
     <div class="body">
       <h3 class="sr-only">${esc(d.subject)}</h3>
       ${d.doctors&&d.doctors.length?`<div class="doctor">${d.doctors.map(docRow).join('')}</div>`:''}
-      <div class="meta">${esc(d.dept)} · ${yearName(d.year)} · ${esc(d.type)}</div>
-      <div class="code-row">${d.code?`<span class="code">${esc(d.code)}</span>`:'<span></span>'}<span class="vcount">${d.count===1?'فيديو واحد':d.count+' فيديو'}</span></div>
       <div class="watch"><a href="${url}" target="_blank" rel="noopener"><span class="tri" aria-hidden="true"></span>افتح قائمة الفيديوهات</a></div>
       <div class="matlinks">${(d.code?d.code.split(/\s*&\s*|\//):[]).flatMap(c=>TG[c.trim()]||[]).filter((v,i,a)=>a.indexOf(v)===i).map(u=>`<a href="${u}" target="_blank" rel="noopener">تيليجرام المادة</a>`).join('')}${DRIVE_YEAR[d.year]?`<a href="${DRIVE_YEAR[d.year]}" target="_blank" rel="noopener">درايف ${yearName(d.year)}</a>`:''}</div>
     </div></article>`;
