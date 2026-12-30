@@ -339,6 +339,23 @@ body.doctor-open .doctor-page{margin:18px auto 34px;min-height:calc(100vh - 52px
 .doc-info{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
 .doc-info span{border:1px solid rgba(190,242,60,.45);border-radius:999px;padding:4px 12px;color:#eef3ff;font-size:13px;font-weight:700}
 </style>
+
+<style>
+/* Bilal 2026-12-30: doctor page = big centered photo, name + subjects
+   under it with NO box around the data; playlists below. All contact
+   data (phone, email, Facebook) published plainly under the name. */
+body.doctor-open{background:linear-gradient(180deg,#082078,#0945C7);min-height:100vh}
+body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;border-radius:0;max-width:1240px;margin:0 auto;padding:22px 22px 44px;min-height:100vh}
+.doc-profile{text-align:center;padding:18px 6px 6px}
+.doc-profile .doc-ava{width:min(190px,52vw);height:min(190px,52vw);flex-basis:auto;border-width:4px;display:block;margin:0 auto}
+.doc-profile h2{color:#fff;margin:16px 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.35}
+.doc-profile .doc-subjects{color:#eef3ff;margin:0 auto;max-width:760px;line-height:1.9;font-weight:700;font-size:16.5px}
+.doc-profile .doc-meta{color:var(--lime,#BEF23C);margin:8px 0 0;font-weight:800}
+.doc-profile .doc-contacts{justify-content:center;margin-top:14px;gap:10px 22px}
+.doc-profile .doc-contacts a{border:none;padding:2px 0;font-size:16px;color:#fff;font-weight:800}
+.doc-profile .doc-contacts a:hover{color:var(--lime,#BEF23C);text-decoration:underline}
+.doc-playlists-title{color:#fff;text-align:center;margin:34px 0 4px;font-size:clamp(21px,3.4vw,28px)}
+</style>
 </head>
 <body>
 <a class="skip" href="#subjects">تخطي إلى المواد</a>
@@ -449,11 +466,11 @@ function openDoctor(k){
   const c=CONTACTS[k]||{};
   const totalVideos=e.lists.reduce((a,d)=>a+(d.count||0),0);
   page.innerHTML=`<a class="doc-back" href="#doctors">→ رجوع لكل الدكاترة والمعيدين</a>
-    <div class="doc-hero">${docAva(e.name,true)}<div><h2>${esc(e.name)}</h2>
-    <p>${c.role?esc(c.role)+' · ':''}${e.lists.length?(e.lists.length===1?'قائمة فيديوهات واحدة':e.lists.length+' قائمة فيديوهات'):'بيانات تواصل'}${e.subjects.size?' · '+[...e.subjects].map(esc).join(' · '):''}</p>
-    <div class="doc-info">${e.subjects.size?`<span>${e.subjects.size===1?'مادة واحدة':e.subjects.size+' مواد'}</span>`:''}${totalVideos?`<span>${totalVideos} فيديو</span>`:''}${[...new Set(e.lists.map(d=>d.dept))].map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-    ${contactLinks(k)}</div></div>
-    ${e.lists.length?`<div class="doc-page-grid">${e.lists.map(card).join('')}</div>`:'<p style="color:#cfe0ff;line-height:1.8">مفيش قوائم فيديوهات باسمه في القناة، دي بيانات التواصل بس.</p>'}`;
+    <div class="doc-profile">${docAva(e.name,true)}<h2>${esc(e.name)}</h2>
+    ${e.subjects.size?`<p class="doc-subjects">${[...e.subjects].map(esc).join(' · ')}</p>`:''}
+    <p class="doc-meta">${c.role?esc(c.role)+' · ':''}${e.lists.length?(e.lists.length===1?'قائمة فيديوهات واحدة':e.lists.length+' قائمة فيديوهات'):'بيانات تواصل'}${totalVideos?' · '+totalVideos+' فيديو':''}${e.lists.length?' · '+[...new Set(e.lists.map(d=>d.dept))].map(esc).join(' · '):''}</p>
+    ${contactLinks(k)}</div>
+    ${e.lists.length?`<h3 class="doc-playlists-title">قوائم الفيديوهات اللي شرحها</h3><div class="doc-page-grid">${e.lists.map(card).join('')}</div>`:'<p style="color:#cfe0ff;line-height:1.8;text-align:center">مفيش قوائم فيديوهات باسمه في القناة، دي بيانات التواصل بس.</p>'}`;
   page.hidden=false;
   document.body.classList.add('doctor-open');
   document.title=e.name+' — Cairo CS Planet';
