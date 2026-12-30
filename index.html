@@ -253,6 +253,22 @@ html{background:#082078}
 .doc-card h3{margin:2px 0 5px;color:#fff;font-size:17px}
 .doc-card p{margin:0;color:#cfe0ff;font-size:13.5px;line-height:1.75}
 .doc-card a{color:var(--lime,#BEF23C);font-weight:800;text-decoration:none;font-size:13.5px}
+
+/* Doctor pages + contacts (Bilal 2026-12-30, one batch) */
+.doc-contacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.doc-contacts a{border:1px solid rgba(190,242,60,.45);border-radius:999px;padding:3px 10px;font-size:12.5px;direction:ltr}
+.doc-contacts a.fb{direction:rtl}
+.doc-card h3 a{color:#fff;text-decoration:none}
+.doc-name-link{color:inherit;text-decoration:none}
+.doc-name-link:hover{text-decoration:underline}
+.doctor-page{max-width:1240px;margin:0 auto;padding:30px 18px 6px}
+.doctor-page[hidden]{display:none}
+.doc-hero{display:flex;gap:18px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(190,242,60,.3);border-radius:22px;padding:22px;flex-wrap:wrap}
+.doc-hero .doc-ava,.doc-hero .doc-initial{width:104px;height:104px;flex-basis:104px;font-size:42px;border-radius:50%}
+.doc-hero h2{color:#fff;margin:0 0 6px;font-size:clamp(24px,4vw,36px)}
+.doc-hero p{color:#cfe0ff;margin:0;line-height:1.8}
+.doc-back{display:inline-block;margin:0 0 14px;color:var(--lime,#BEF23C);font-weight:800;text-decoration:none}
+.doc-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:18px}
 </style>
 <style>
 /* Bilal: Cairo CS Planet + علم يُنتفع به stay visible in the top bar,
@@ -337,9 +353,10 @@ html{background:#082078}
     <button type="button" id="resetBtn">اعرض كل المواد</button>
   </div>
 </main>
+<section class="doctor-page" id="doctorPage" hidden></section>
 <section class="doctors-sec" id="doctors">
   <h2>الدكاترة والمعيدون</h2>
-  <p class="sub">كل اللي بيشرحوا في القناة وموادهم في مكان واحد. دوس على اسم المادة أو ابحث باسم الدكتور فوق عشان توصل لقوائم فيديوهاته على طول.</p>
+  <p class="sub">كل اللي بيشرحوا في القناة وموادهم في مكان واحد. دوس على اسم الدكتور عشان تفتح صفحته بقوائمه وبيانات التواصل، أو ابحث باسمه فوق.</p>
   <div class="doc-grid" id="docGrid"></div>
 </section>
 
@@ -377,21 +394,52 @@ function docPhoto(n){const k=docKey(n);for(const key in DOCTOR_PHOTOS){if(k.incl
 function docAva(n,big){const p=docPhoto(n);const k=docKey(n);
   return p?`<img class="doc-ava" src="${p}" alt="صورة ${esc(k)}" loading="lazy" width="${big?64:38}" height="${big?64:38}">`
           :`<span class="doc-initial" aria-hidden="true">${esc(k.charAt(0)||'؟')}</span>`;}
-function docRow(n){return `<span class="doc-row">${docAva(n)}<span class="doc-name">${esc(n)}</span></span>`;}
+function docRow(n){const k=docKey(n);return `<span class="doc-row">${docAva(n)}<a class="doc-name doc-name-link" href="#doctor=${encodeURIComponent(k)}">${esc(n)}</a></span>`;}
+const CONTACTS={"كمال توفيق": {"fb": "https://www.facebook.com/kamal.tawfik.3572?mibextid=ZbWKwL"}, "حسن أحمد": {"email": "ahassan@sci.cu.edu.eg", "fb": "https://www.facebook.com/hasan.ahmed.7923"}, "عبدالرحمن محمود عبدالغني": {"email": "amabdelghany@sci.cu.edu.eg"}, "زينب منصور": {"email": "zeinab@sci.cu.edu.eg"}, "محمد الجيار": {"email": "melgayar@sci.cu.edu.eg", "fb": "https://www.facebook.com/dr.melgayar"}, "مصطفى عشري": {"email": "mustafa@sci.cu.edu.eg"}, "دعاء السكوت": {"email": "doaa@sci.cu.edu.eg"}, "هاني الحسيني": {"email": "hosseiny@sci.cu.edu.eg", "fb": "https://www.facebook.com/hanyhosseiny"}, "ملاك": {"email": "malak@sci.cu.edu.eg"}, "فاطمة إسماعيل": {"email": "fismail@sci.cu.edu.eg", "phone": "01005220093", "fb": "https://www.facebook.com/fatma.ismail.503"}, "ناصر سويلم": {"email": "nsweilam@sci.cu.edu.eg"}, "طارق": {"email": "rutahmed@gmail.com"}, "اسلام بدر": {"email": "eslam@sci.cu.edu.eg"}, "عمرو حفني": {"email": "amrhefny@sci.cu.edu.eg", "fb": "https://www.facebook.com/AmroHefny"}, "ريم": {"email": "reem@sci.cu.edu.eg", "fb": "https://www.facebook.com/profile.php?id=100010600472873"}, "آية": {"email": "ahamdy@sci.cu.edu.eg", "fb": "https://www.facebook.com/ayyoya.ahmed"}, "هاجر صبحي": {"email": "Hsobhy@sci.cu.edu.eg", "fb": "https://www.facebook.com/profile.php?id=100002581267155", "role": "حاسب"}, "هاجر إبراهيم": {"email": "hagargamalabdelsattar@gmail.com", "role": "رياضة"}, "سهر هاني": {"email": "shany@sci.cu.edu.eg"}, "عمر مراد": {"email": "omourad@sci.cu.edu.eg", "fb": "https://www.facebook.com/omar.mourad.142687"}, "محمود عصمت": {"email": "mesmat@sci.cu.edu.eg", "fb": "https://www.facebook.com/mahmoud.esmat.m"}, "محمد الحلبي": {"email": "Halaby@sci.cu.edu.eg", "fb": "https://www.facebook.com/muhammad.alhalaby"}, "سامح أحمد": {"email": "sameh@sci.cu.edu.eg", "fb": "https://www.facebook.com/sameh.ahmed.986"}, "نور": {"email": "nourabdelhameed@sci.cu.edu.eg", "fb": "https://www.facebook.com/share/1ACqQMYt3P/?mibextid=wwXIfr"}, "وائل محمود": {"phone": "01281007548"}, "ناصر العزب": {"email": "nazab@sci.cu.edu.eg", "phone": "01100067283"}, "سامح كنترول": {"phone": "01005782001", "role": "كنترول"}, "حسين عيد": {"email": "heid@sci.cu.edu.eg"}, "نعمان": {"email": "noamaan@sci.cu.edu.eg", "phone": "01068416726"}, "ريهام عادل محمد": {"email": "Reham@sci.cu.edu.eg", "fb": "https://www.facebook.com/reham.a.mohammed.75"}, "أريج عبدالله": {"email": "s_areeg@hotmail.com"}, "الزواوي": {"email": "maelzawawy@gmail.com"}, "رنا محمود": {"fb": "https://www.facebook.com/ran.mahmoued"}, "IT الكلية": {"email": "itu@sci.cu.edu.eg", "role": "وحدة IT"}, "محمد جمال": {"phone": "01125069519"}, "هاني سعد": {"phone": "01554373090", "email": "hanyessyad@gmail.com", "role": "معيد"}, "بيومي": {"email": "mabayoumy@sci.cu.edu.eg", "fb": "https://www.facebook.com/MohamedBayoumy11"}, "أحمد الجندي": {"phone": "01224225772"}, "نور الهدى": {"phone": "01065032279"}, "ليلى سويف": {"email": "lsoueif@sci.cu.edu.eg", "fb": "https://www.facebook.com/laila.soueif"}, "أميرة سيد": {"email": "amira@sci.cu.edu.eg", "fb": "https://www.facebook.com/amira.sayed.712"}, "رشا شاهين": {"email": "Dr.rashaheen@gmail.com", "fb": "https://www.facebook.com/rasha.mohamad.7165"}, "وليد عبدالله": {"email": "awaleed@sci.cu.edu.eg"}, "هند داوود": {"email": "Hend@sci.cu.edu.eg", "fb": "https://www.facebook.com/dawood.hend"}, "آيات": {"phone": "01097918059"}, "ابراهيم عبدالغني": {"email": "ibrahem.ghany@gmail.com"}, "رانيا": {"email": "Ranyaayman602@gmail.com"}, "علاء حسنى": {"email": "alaahosni@sci.cu.edu.eg"}, "هاني شؤون طلاب": {"phone": "+201152250328", "role": "شؤون طلاب"}, "مها الخازندار": {"phone": "01062979166", "role": "الوكيل"}, "أماني": {"phone": "01025044938"}, "حاتم": {"phone": "01003336106"}, "مريم إحصا": {"fb": "https://www.facebook.com/mariam.sabry.3576?mibextid=ZbWKwL", "role": "إحصا"}, "حسام حسن": {"email": "hossam@sci.cu.edu.eg", "fb": "https://www.facebook.com/semsemmaths"}};
+function contactLinks(k){
+  const c=CONTACTS[k]; if(!c)return '';
+  const wa=c.phone?('https://wa.me/'+c.phone.replace(/^\+/,'').replace(/^0/,'20')):'';
+  return `<div class="doc-contacts">`+
+    (c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')+
+    (c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a><a class="fb" href="${wa}" target="_blank" rel="noopener">واتساب</a>`:'')+
+    (c.fb?`<a class="fb" href="${esc(c.fb)}" target="_blank" rel="noopener">فيسبوك</a>`:'')+`</div>`;
+}
+const DOCMAP=new Map();
+DATA.forEach(d=>{(d.doctors||[]).forEach(n=>{const k=docKey(n);if(!k||k==='عملي')return;
+  if(!DOCMAP.has(k))DOCMAP.set(k,{name:n,subjects:new Set(),lists:[]});
+  const e=DOCMAP.get(k);e.subjects.add(d.subject);e.lists.push(d);});});
+Object.keys(CONTACTS).forEach(k=>{
+  if(!DOCMAP.has(k))DOCMAP.set(k,{name:(k==='IT الكلية'||CONTACTS[k].role==='معيد'||CONTACTS[k].role==='الوكيل'||CONTACTS[k].role==='شؤون طلاب'||CONTACTS[k].role==='كنترول'?k:'د. '+k),subjects:new Set(),lists:[]});
+});
+function openDoctor(k){
+  const page=document.getElementById('doctorPage');const e=DOCMAP.get(k);
+  if(!e){page.hidden=true;page.innerHTML='';return;}
+  const c=CONTACTS[k]||{};
+  page.innerHTML=`<a class="doc-back" href="#doctors">← كل الدكاترة والمعيدين</a>
+    <div class="doc-hero">${docAva(e.name,true)}<div><h2>${esc(e.name)}</h2>
+    <p>${c.role?esc(c.role)+' · ':''}${e.lists.length?(e.lists.length===1?'قائمة فيديوهات واحدة':e.lists.length+' قائمة فيديوهات'):'بيانات تواصل'}${e.subjects.size?' · '+[...e.subjects].map(esc).join(' · '):''}</p>
+    ${contactLinks(k)}</div></div>
+    ${e.lists.length?`<div class="doc-page-grid">${e.lists.map(card).join('')}</div>`:'<p style="color:#cfe0ff;line-height:1.8">مفيش قوائم فيديوهات باسمه في القناة، دي بيانات التواصل بس.</p>'}`;
+  page.hidden=false;
+  page.scrollIntoView({behavior:'smooth'});
+}
+function routeDoctor(){
+  const m=location.hash.match(/^#doctor=(.+)$/);
+  if(m)openDoctor(decodeURIComponent(m[1]));
+  else{const page=document.getElementById('doctorPage');page.hidden=true;page.innerHTML='';}
+}
+addEventListener('hashchange',routeDoctor);
 (function renderDoctors(){
-  const map=new Map();
-  DATA.forEach(d=>{(d.doctors||[]).forEach(n=>{const k=docKey(n);if(!k||k==='عملي')return;
-    if(!map.has(k))map.set(k,{name:n,subjects:new Set(),lists:0});
-    const e=map.get(k);e.subjects.add(d.subject);e.lists++;});});
-  const arr=[...map.values()].sort((a,b)=>b.lists-a.lists||a.name.localeCompare(b.name,'ar'));
+  const arr=[...DOCMAP.entries()].map(([k,e])=>({k,...e}))
+    .sort((a,b)=>b.lists.length-a.lists.length||a.name.localeCompare(b.name,'ar'));
   document.getElementById('docGrid').innerHTML=arr.map(e=>
-    `<article class="doc-card">${docAva(e.name,true)}<div><h3>${esc(e.name)}</h3>`+
-    `<p>${[...e.subjects].map(esc).join(' · ')}</p>`+
-    `<p>${e.lists===1?'قائمة فيديوهات واحدة':e.lists+' قائمة فيديوهات'}</p>`+
-    `<a href="#subjects" data-doc="${esc(docKey(e.name))}">شوف مواده</a></div></article>`).join('');
-  document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',ev=>{
-    ev.preventDefault();qInput.value=a.dataset.doc;apply();
-    document.getElementById('subjects').scrollIntoView({behavior:'smooth'});}));
+    `<article class="doc-card" data-search="${esc(norm(e.name+' '+[...e.subjects].join(' ')))}">${docAva(e.name,true)}<div>`+
+    `<h3><a href="#doctor=${encodeURIComponent(e.k)}">${esc(e.name)}</a></h3>`+
+    (e.subjects.size?`<p>${[...e.subjects].map(esc).join(' · ')}</p>`:'')+
+    `<p>${e.lists.length?(e.lists.length===1?'قائمة فيديوهات واحدة':e.lists.length+' قائمة فيديوهات'):'بيانات تواصل'}</p>`+
+    contactLinks(e.k)+
+    `<a href="#doctor=${encodeURIComponent(e.k)}">صفحة الدكتور وقوائمه</a></div></article>`).join('');
+  requestAnimationFrame(routeDoctor);
 })();
 
 const TG={"CS201": ["https://t.me/+8WoP1nI6lEZhOTg0"], "CS202": ["https://t.me/+-IWTf7cb3ExkZTk0"], "ر211": ["https://t.me/+_gQ-oz_MLcdjYTM0"], "ص201": ["https://t.me/+SWYuJhueE6g3NzI0"], "CS307": ["https://t.me/cmp307", "https://t.me/+NOgF32TKhdoxNDY0"], "CS308": ["https://t.me/cmp307", "https://t.me/+NOgF32TKhdoxNDY0"], "CS302": ["https://t.me/cmp302"], "CS304": ["https://t.me/cmp304"], "CS305": ["https://t.me/cmp305"], "CS317": ["https://t.me/+gxz9Kyy8lLljNmQ0"], "CS306": ["https://t.me/+5gdWQmAGFhhiMThk"], "CS309": ["https://t.me/cmp309"], "CS303": ["https://t.me/Cmp303"], "CS316": ["https://t.me/+dio_ZxV0S2g2YTNk"], "ر305": ["https://t.me/mth305"], "ر351": ["https://t.me/mth351"], "CS403": ["https://t.me/cs_403"], "CS406": ["https://t.me/Css_406"], "CS407": ["https://t.me/CS407"], "CS401": ["https://t.me/cs_401"], "CS428": ["https://t.me/Network428"], "CS402": ["https://t.me/Crypto_cs402"], "CS417": ["https://t.me/comp417"], "CS408": ["https://t.me/CS_408"], "CS426": ["https://t.me/css_426"], "ر493": ["https://t.me/math_493"], "ر494": ["https://t.me/math494"], "ر411": ["https://t.me/math_411"], "ر441": ["https://t.me/mathh_441"], "CS415": ["https://t.me/comp415"], "CS427": ["https://t.me/CS_427"], "ر212": ["https://t.me/+gQ2qy2_9O3A0Yjc0"], "ر231": ["https://t.me/+_HL0fvVdOKI4NzM8"], "ر232": ["https://t.me/+RPRThG-d6lY4YTA8"], "ر241": ["https://t.me/+PHC3eCDLgKo5ODBk"], "ر271": ["https://t.me/+UPWHHxaBs2wxMjE8"], "ر272": ["https://t.me/+Gu_BUME1O2RjNmI0"], "ر306": ["https://t.me/+a1s-rg7V0Rk5NjU0"], "ر311": ["https://t.me/+BLwDqT5oLvUyN2M0"], "ر331": ["https://t.me/+4apD_4Qs9K84YjU0"], "ر332": ["https://t.me/math_332"], "ر352": ["https://t.me/mth351"], "ر355": ["https://t.me/math_355", "https://t.me/Mathh355"], "ر356": ["https://t.me/math356"], "ر361": ["https://t.me/mathematical_methods"], "ر442": ["https://t.me/mathh442"], "ر451": ["https://t.me/math451"], "ر473": ["https://t.me/+m-yIcSuDDx82NTU0"], "ر481": ["https://t.me/math481"], "ر482": ["https://t.me/math482"]};
@@ -419,6 +467,7 @@ function apply(push=true){
     return true;
   });
   grid.innerHTML=list.map(card).join('');
+  document.querySelectorAll('.doc-card').forEach(c=>{c.style.display=(!q||c.dataset.search.includes(q))?'':'none';});
   /* Airbnb/YouTube pattern: active filters stay visible as removable chips */
   const act=[];
   if(qInput.value.trim())act.push(['بحث: '+qInput.value.trim(),'q']);
