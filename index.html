@@ -299,17 +299,22 @@ html{background:#082078}
 }
 </style>
 <style>
-/* Bilal 2026-12-30: planet flight removed (it felt worse).
-   Simple and smooth instead: the big planet stays in the hero and
-   scrolls away with the page like normal content; after scrolling
-   down, the top bar slides in gently with its own small, fixed
-   planet. No travelling, no mid-way resting place. */
-.site-logo{position:absolute;will-change:auto}
-.topbar{transition:transform .34s var(--ease),opacity .34s var(--ease),visibility .34s}
+/* Bilal 2026-12-30: smooth planet flight restored. A small scroll
+   starts ONE complete, eased flight of the planet alone into the top
+   bar (it never follows the scroll step by step, so it cannot rest
+   half-way); scrolling back to the top flies it home the same way.
+   Cairo CS Planet + علم يُنتفع به stay in the hero and scroll away. */
+.site-logo{position:fixed;will-change:transform;
+ transition:transform .72s cubic-bezier(.25,1,.35,1)}
+.site-logo.docked{transform:translate(var(--dock-x,0px),var(--dock-y,0px)) scale(var(--dock-s,.17))}
+.topbar{transition:transform .55s cubic-bezier(.25,1,.35,1) .1s,opacity .45s ease .1s,visibility .55s}
 .topbar.bar-show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
-.bar-planet{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:64px;display:block;pointer-events:none}
-.bar-planet svg{width:100%;height:auto;display:block;overflow:visible}
-@media(max-width:860px){.bar-planet{left:12px;width:48px}.searchbox input::placeholder{font-size:13px}}
+.bar-inner{opacity:0;transition:opacity .4s ease .22s}
+.topbar.bar-show .bar-inner{opacity:1}
+.bar-planet{display:none}
+.no-anim,.no-anim .bar-inner{transition:none!important}
+@media(max-width:860px){.searchbox input::placeholder{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.site-logo,.topbar,.bar-inner{transition:none}}
 </style>
 </head>
 <body>
@@ -519,34 +524,46 @@ if(location.protocol!=='file:'){
     if(added)apply(false);
   }).catch(()=>{});
 }
-/* Top bar (Bilal 2026-12-30): no planet flight. The hero planet
-   scrolls away with the page; past a small scroll the bar slides
-   in smoothly with a fixed small planet, and slides back out near
-   the top. Hysteresis (show >240, hide <160) prevents flicker. */
+/* Top bar + planet flight (Bilal 2026-12-30): a small scroll starts
+   one complete eased flight of the planet into the bar; back at the
+   top it flies home. Hysteresis (dock >24, undock <8) avoids flicker,
+   and the flight always finishes even if the scroll stops midway. */
 (function(){
   const logo=document.getElementById('siteLogo'), bar=document.getElementById('topbar');
-  const slot=document.getElementById('barPlanet');
-  const svg=logo.querySelector('svg');
-  if(slot&&svg)slot.appendChild(svg.cloneNode(true));
+  function measure(){
+    const cs=getComputedStyle(logo);
+    const w=logo.offsetWidth, h=logo.offsetHeight;
+    const left=parseFloat(cs.left)||0, top=parseFloat(cs.top)||0;
+    const mobile=innerWidth<=860;
+    const targetW=mobile?48:64, targetLeft=mobile?12:18;
+    const scale=targetW/w;
+    const targetTop=(bar.offsetHeight-h*scale)/2;
+    logo.style.setProperty('--dock-x',(targetLeft-left)+'px');
+    logo.style.setProperty('--dock-y',(targetTop-top)+'px');
+    logo.style.setProperty('--dock-s',scale);
+  }
   let shown=null;
   function setBar(show,instant){
     if(show===shown)return;
     shown=show;
-    if(instant)bar.style.transition='none';
+    if(instant){logo.classList.add('no-anim');bar.classList.add('no-anim');}
     bar.classList.toggle('bar-show',show);
+    logo.classList.toggle('docked',show);
     bar.inert=!show;
     if(show)bar.removeAttribute('aria-hidden');else bar.setAttribute('aria-hidden','true');
     if(!show&&bar.contains(document.activeElement))document.activeElement.blur();
-    if(instant)requestAnimationFrame(()=>{bar.style.transition='';});
+    if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      logo.classList.remove('no-anim');bar.classList.remove('no-anim');
+    }));
   }
   function update(){
-    if(scrollY>240)setBar(true);
-    else if(scrollY<160)setBar(false);
+    if(scrollY>24)setBar(true);
+    else if(scrollY<8)setBar(false);
   }
-  setBar(scrollY>240,true); /* restored scroll: correct state, no intro slide */
-  /* Direct on scroll (cheap class toggle): state always matches the
-     scroll position, never lags a frame behind it. */
+  measure();
+  setBar(scrollY>24,true); /* restored scroll: docked instantly, no flight */
   addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',measure);
 })();
 </script>
 <script>
