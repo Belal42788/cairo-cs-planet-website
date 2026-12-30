@@ -370,6 +370,13 @@ body.doctor-open .doctor-page{background:transparent!important;box-shadow:none;b
 .doc-contact-rows .c-value{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;text-align:left;font-size:15.5px}
 .doc-contact-rows .c-value.rtl{direction:rtl;text-align:right}
 @media(max-width:520px){.doc-contact-rows a{padding:12px 14px}.doc-contact-rows .c-value{font-size:14px}.doc-subject-chips li{font-size:14px;padding:5px 13px}}
+/* Bilal 2026-12-30: back-to-top button, appears after scrolling down. */
+.to-top{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;border-radius:50%;border:2px solid #082078;background:var(--lime,#BEF23C);color:#082078;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 26px rgba(4,20,80,.4);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.to-top svg{width:26px;height:26px}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover,.to-top:focus-visible{background:#fff;outline:none}
+@media(max-width:520px){.to-top{left:14px;width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.to-top{transition:none}}
 </style>
 </head>
 <body>
@@ -668,6 +675,22 @@ if(location.protocol!=='file:'){
   });
   selects.forEach(s=>s.addEventListener('change',markActive));
   markActive();
+})();
+</script>
+<button class="to-top" id="toTopBtn" type="button" aria-label="اطلع فوق خالص" title="اطلع فوق خالص"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+<script>
+/* Back-to-top (Bilal 2026-12-30): shows after scrolling down, smooth to top. */
+(function(){
+  const btn=document.getElementById('toTopBtn');
+  function update(){btn.classList.toggle('show',scrollY>600);}
+  btn.addEventListener('click',()=>{
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  });
+  addEventListener('scroll',update,{passive:true});
+  const hero=document.getElementById('top');
+  if(hero&&'IntersectionObserver' in window)new IntersectionObserver(es=>{btn.classList.toggle('show',!es[0].isIntersecting||scrollY>600);}).observe(hero);
+  update();
 })();
 </script>
 </body>
