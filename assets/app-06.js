@@ -61,18 +61,19 @@ let VIDEO_DESC={};
     if(!o){page.hidden=true;document.body.classList.remove('video-open');return;}
     const pl=DATA.find(d=>d.pid===(pid||o.pid));
     const docName=o.doc||((pl&&pl.doctors&&pl.doctors[0])?docKey(pl.doctors[0]):'');
-    const docCard=docName?('<div class="vp-doc"><a class="vp-doc-main" href="#doctor='+encodeURIComponent(docName)+'">'+docAva(docName)+'<span class="vp-doc-text"><span class="vp-doc-name">'+esc(titleName(docName))+'</span><span class="vp-doc-sub">اللي بيشرح الفيديو'+(o.s?' · '+esc(o.s):'')+'</span></span></a>'+(contactLinks(docName)||'')+'</div>'):'';
+    const docCard=docName?('<section class="vp-sec vp-sec-doc"><h3 class="vp-sec-h">اللي بيشرح الفيديو</h3><div class="vp-doc"><a class="vp-doc-main" href="#doctor='+encodeURIComponent(docName)+'">'+docAva(docName)+'<span class="vp-doc-text"><span class="vp-doc-name">'+esc(titleName(docName))+'</span><span class="vp-doc-sub">'+(o.s?esc(o.s):'')+'</span></span></a>'+(contactLinks(docName)||'')+'</div></section>'):'';
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
-    const descHtml=descText?('<div class="vp-desc"><h3 class="vp-desc-h">وصف الفيديو</h3><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div>'):'';
+    const descHtml=descText?('<section class="vp-sec vp-sec-desc"><h3 class="vp-sec-h">وصف الفيديو</h3><div class="vp-desc"><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div></section>'):'';
     const ytUrl='https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'');
     page.innerHTML=backBtn+'<a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="اضغط عشان تشوف الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""></a>'+
       '<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'"><img class="vp-yt-logo" src="/icons/youtube.svg" alt="يوتيوب"><span>اضغط عشان تشوف الفيديو</span></a>'+
-      '<h2 class="vp-title">'+esc(o.t)+'</h2>'+
-      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
-      docCard+descHtml+
-      (o.heads&&o.heads.length?'<h3 class="vp-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div>':'')+
+      '<div class="vp-head"><h2 class="vp-title">'+esc(o.t)+'</h2>'+
+      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p></div>'+
+      '<div class="vp-sections">'+docCard+descHtml+
+      (o.heads&&o.heads.length?'<section class="vp-sec vp-sec-taught"><h3 class="vp-sec-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div></section>':'')+
+      '<section class="vp-sec vp-sec-files"><h3 class="vp-sec-h">ملف ونص الفيديو</h3><div class="vp-files">'+
       ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
-      '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a>';
+      '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a></div></section></div>';
     document.getElementById('doctorPage').hidden=true;
     document.getElementById('subjectPage').hidden=true;
     document.body.classList.remove('doctor-open','subject-open');

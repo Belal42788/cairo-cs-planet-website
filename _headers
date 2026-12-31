@@ -16,3 +16,9 @@
 
 /playlists-live.json
   Cache-Control: public, max-age=3600
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/covers-sm/*
+  Cache-Control: public, max-age=604800

@@ -38,7 +38,7 @@
   function sync() {
     var p = pathForHash(location.hash);
     if (p && p !== location.pathname) {
-      history.replaceState(null, '', p + location.hash);
+      history.replaceState(null, '', p);
     }
   }
   window.addEventListener('hashchange', sync);

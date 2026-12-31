@@ -1,0 +1,164 @@
+/* UI review fixes 2026-12-31: one search outside hero, grouped results
+   replacing content below, bottom-nav links, titles, image alts/thumbs. */
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const norm=s=>(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const match=(q,t)=>{const n=norm(t);return norm(q).split(' ').filter(Boolean).every(w=>n.includes(w));};
+  const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* --- search out of hero: sticky bar above content --- */
+  const hero=$('.hero'), slot=$('#searchSlot'), dock=$('#searchDock'), q=$('#q');
+  const bar=document.createElement('div');bar.className='search-bar';bar.id='searchBar';
+  hero.after(bar); bar.appendChild(slot);
+  q.placeholder='دوّر بالمادة أو الدكتور أو الكود أو كلمة اتقالت…';
+  const results=document.createElement('section');
+  results.id='searchResults';results.className='search-results';results.hidden=true;
+  results.setAttribute('aria-live','polite');
+  bar.after(results);
+  const clearBtn=document.createElement('button');
+  clearBtn.type='button';clearBtn.className='search-clear';clearBtn.textContent='امسح البحث';
+  clearBtn.hidden=true;dock.appendChild(clearBtn);
+
+  let seq=0;
+  async function runSearch(){
+    const val=q.value.trim(), my=++seq;
+    clearBtn.hidden=!val;
+    if(val.length<2){results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');return;}
+    if(window.ensureVideos)await ensureVideos();
+    if(my!==seq)return;
+    const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+(d.doctors||[]).join(' ')));
+    const docs=[...DOCMAP.entries()].filter(([k,e])=>match(val,k+' '+e.name));
+    const docKeys=new Set(docs.map(([k])=>k));
+    const docPls=(window.DATA||DATA).filter(d=>(d.doctors||[]).some(n=>docs.some(([k,e])=>norm(n).includes(norm(e.name).split(' ').slice(-2).join(' '))||norm(k)===norm(n))));
+    const vids=(window.VIDEOS||[]).filter(v=>match(val,v.t+' '+v.s+' '+v.k));
+    const mats=(window.MATERIAL||[]).filter(s=>match(val,s.name+' '+s.code+' '+s.department));
+    let h='<h2 class="sr-title">نتائج البحث عن «'+escH(val)+'»</h2>';
+    const group=(title,items)=>{if(items)h+='<div class="sr-group"><h3>'+title+'</h3>'+items+'</div>';};
+    group('الدكاترة',docs.slice(0,6).map(([k,e])=>'<a class="sr-item" href="#doctor='+encodeURIComponent(k)+'"><span class="gr-badge doc">بروفايل دكتور</span><span>'+escH(typeof dispName==='function'?dispName(e.name):e.name)+'</span></a>').join(''));
+    const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
+    group('قوائم الفيديوهات',allPls.slice(0,12).map(d=>'<a class="sr-item" href="#subject='+encodeURIComponent(d.pid)+'"><span class="gr-badge">قائمة</span><span>'+escH(d.subject)+' — '+escH(d.playlist)+'</span></a>').join(''));
+    group('الفيديوهات',vids.slice(0,12).map(v=>'<a class="sr-item" href="#video='+v.v+'"><span class="gr-badge vid">فيديو</span><span>'+escH(v.t)+'</span></a>').join(''));
+    group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
+    if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
+      h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
+    h+='<div class="sr-group" id="srTranscript" hidden><h3>اتقال في فيديو</h3></div>';
+    results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');window.scrollTo(0,0);
+    if(val.length>=3&&window.__transcriptSearch){
+      const res=await window.__transcriptSearch(val,4);
+      if(my!==seq||q.value.trim()!==val||!res.length)return;
+      const g=$('#srTranscript');if(!g)return;
+      g.innerHTML='<h3>اتقال في فيديو</h3>'+res.map(r=>'<a class="sr-item" href="#video='+r.vid+'"><span class="gr-badge tr">اتقال</span><span>'+escH(r.title)+(r.snip?'<small>'+escH(r.snip)+'</small>':'')+'</span></a>').join('');
+      g.hidden=false;
+      const em=results.querySelector('.sr-empty');if(em)em.remove();
+    }
+  }
+  let deb;
+  document.addEventListener('input',e=>{
+    if(e.target!==q)return;
+    e.stopPropagation();clearTimeout(deb);deb=setTimeout(runSearch,180);
+  },true);
+  q.addEventListener('focus',()=>{if(q.value.trim().length>=2)runSearch();});
+  clearBtn.addEventListener('click',()=>{q.value='';runSearch();q.focus();});
+  $('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch();results.scrollIntoView({block:'start'});});
+  results.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){q.value='';clearBtn.hidden=true;results.hidden=true;document.body.classList.remove('searching');}});
+
+  /* one search only: hide section searches, keep material year filter */
+  const vq=$('#vq');if(vq)vq.closest('.vid-search').hidden=true;
+  const matQ=$('#matQ');if(matQ)matQ.hidden=true;
+  const matYear=$('#matYear');if(matYear&&!matYear.getAttribute('aria-label'))matYear.setAttribute('aria-label','فلتر السنة');
+  $$('.filters select').forEach(s=>{const l=s.closest('label');const t=l&&l.querySelector('.sr-only');if(t)s.setAttribute('aria-label','فلتر '+t.textContent);});
+
+  /* --- bottom nav: equal links with icons, active tap keeps place --- */
+  const TAB={subjects:['/playlists','القوائم','قوائم الفيديوهات'],doctors:['/doctors','الدكاترة','الدكاترة والمعيدون'],videos:['/videos','الفيديوهات','الفيديوهات'],material:['/material','الماتيريال','الماتيريال']};
+  const ICON={subjects:'M4 6h16M4 12h16M4 18h10',doctors:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-4 4-6 7-6s6 2 7 6',videos:'M5 5h14v14H5zM10 9l5 3-5 3z',material:'M6 3h9l4 4v14H6zM9 12h7M9 16h7'};
+  const nav=$('.bottom-nav');
+  if(nav){
+    nav.innerHTML=Object.entries(TAB).map(([k,[href,label]])=>
+      '<a href="'+href+'" data-nav="'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICON[k]+'"/></svg><span>'+label+'</span></a>').join('');
+    nav.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-nav]');if(!a)return;
+      e.preventDefault();
+      const tab=a.dataset.nav;
+      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/))return;
+      history.pushState(null,'',TAB[tab][0]);
+      if(window.__setTab)__setTab(tab,null);
+      document.title=TAB[tab][2]+' — Cairo CS Planet';
+      syncNav();
+    });
+  }
+  function syncNav(){
+    $$('.bottom-nav a').forEach(a=>{
+      const on=a.dataset.nav===window.__currentTab;
+      a.classList.toggle('active',on);
+      if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('popstate',()=>{
+    const p=location.pathname;
+    const tab=Object.keys(TAB).find(k=>TAB[k][0]===p);
+    if(tab&&window.__setTab){__setTab(tab,null);document.title=TAB[tab][2]+' — Cairo CS Planet';}
+    if(p==='/'){if(window.__setTab)__setTab('subjects',null);document.title='Cairo CS Planet — علم يُنتفع به';}
+    syncNav();
+  });
+  new MutationObserver(syncNav).observe(document.body,{attributes:true,attributeFilter:['data-tab']});
+  syncNav();
+  const initTab=Object.keys(TAB).find(k=>TAB[k][0]===location.pathname);
+  if(initTab)document.title=TAB[initTab][2]+' — Cairo CS Planet';
+
+  /* section heading + contact entry in footer */
+  const foot=$('footer');
+  if(foot&&!foot.querySelector('.foot-nav')){
+    const fn=document.createElement('nav');fn.className='foot-nav';fn.setAttribute('aria-label','أقسام الموقع');
+    fn.innerHTML=Object.values(TAB).map(([href,label])=>'<a href="'+href+'">'+label+'</a>').join('')+'<a href="/contact">تواصل واقترح إضافة</a>';
+    foot.appendChild(fn);
+    const upd=document.createElement('p');upd.className='foot-updated';
+    upd.textContent='قوائم الفيديوهات بتتزامن مع القناة كل يوم.';
+    foot.appendChild(upd);
+  }
+
+  /* ticker: pause button, single read for screen readers */
+  const ticker=$('.ticker');
+  if(ticker){
+    const track=ticker.querySelector('.ticker-track');
+    if(track)track.setAttribute('aria-hidden','true');
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='ticker-pause';btn.textContent='إيقاف الشريط';
+    btn.setAttribute('aria-pressed','false');
+    btn.addEventListener('click',()=>{
+      const paused=ticker.classList.toggle('paused');
+      btn.textContent=paused?'تشغيل الشريط':'إيقاف الشريط';
+      btn.setAttribute('aria-pressed',paused?'true':'false');
+    });
+    ticker.appendChild(btn);
+  }
+
+  /* images: small covers, dimensions, alt text */
+  function fixImgs(root){
+    (root||document).querySelectorAll('img').forEach(img=>{
+      const src=img.getAttribute('src')||'';
+      if(src.includes('/covers/')&&!src.includes('covers-sm'))
+        img.src=src.replace('/covers/','/covers-sm/').replace(/\.(jpg|jpeg|png)$/i,'.webp');
+      if(!img.hasAttribute('width')){img.setAttribute('width','480');img.setAttribute('height','360');}
+      if(!img.getAttribute('alt')){
+        const card=img.closest('a,article,section,div');
+        const t=card&&(card.querySelector('h3,.vt,.gr-t')||{}).textContent;
+        img.alt=t?('صورة '+t.trim().slice(0,80)):'';
+        if(!t)img.setAttribute('aria-hidden','true');
+      }
+      img.decoding='async';
+    });
+  }
+  fixImgs();
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)fixImgs(n.parentNode||document);}))).observe(document.body,{childList:true,subtree:true});
+
+  /* playlist page: telegram absence explained (observer, detail pages render late) */
+  new MutationObserver(()=>{
+    const sp=$('#subjectPage');
+    if(sp&&!sp.hidden&&!sp.querySelector('.no-telegram')&&!/تيليجرام/.test(sp.textContent)){
+      const d=document.createElement('p');d.className='no-telegram';
+      d.textContent='لسه مفيش جروب تيليجرام معروف للمادة دي، لو تعرفه اقترحه من قسم التواصل.';
+      const anchor=sp.querySelector('.matlinks,.watch,a');
+      if(anchor)anchor.after(d);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+})();
