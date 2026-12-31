@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الأدمن — Cairo CS Planet</title>
+<style>
+:root{--navy:#082078;--blue:#0945c7;--lime:#bef23c;--ink:#14213d;--muted:#5b6b8c;--line:#dbe4f5;--bg:#fff;--soft:#f4f7ff;--bad:#b3261e;--ok:#137333}
+*{box-sizing:border-box}body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#dbe4f5;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px;background:#fff}
+.card h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff}
+textarea{min-height:80px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;min-height:48px}
+.primary{background:var(--lime);color:var(--navy);width:100%;margin-top:16px}
+.ghost{background:var(--soft);color:var(--navy);border:1px solid var(--line)}
+.approve{background:var(--ok);color:#fff}.reject{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.roles{display:flex;gap:8px;flex-wrap:wrap}
+.roles button{background:var(--soft);color:var(--navy);border:1px solid var(--line);padding:8px 16px;min-height:44px}
+.roles button.on{background:var(--navy);color:#fff}
+.hint{font-size:13px;color:var(--muted)}
+.msg{border-radius:12px;padding:12px;margin-top:12px;font-size:14px;display:none}
+.msg.err{display:block;background:#fdecea;color:var(--bad)}
+.msg.ok{display:block;background:#e6f4ea;color:var(--ok)}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.item h3{margin:0 0 6px;font-size:16px}
+.meta{font-size:13px;color:var(--muted);line-height:1.9}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.b-new{background:#fff4d6;color:#7a5b00}.b-ok{background:#e6f4ea;color:var(--ok)}.b-no{background:#fdecea;color:var(--bad)}.b-fix{background:#e8efff;color:var(--navy)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions button{padding:8px 16px;min-height:44px}
+a{color:var(--blue);word-break:break-all}
+.hidden{display:none}
+.alias{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.9}
+.alias b{color:var(--navy)}
+.searchBtn{width:100%;margin-top:12px;background:var(--navy);color:#fff}
+</style>
+</head>
+<body>
+<header>
+<h1>لوحة الأدمن</h1>
+<p>Cairo CS Planet — إضافة ماتيريال ومراجعة الاقتراحات. كل إضافة تتراجع قبل النشر، مفيش نشر مباشر.</p>
+</header>
+<main>
+<section class="card">
+<h2>دورك</h2>
+<div class="roles" id="roles">
+<button data-role="owner">مسؤول عام</button>
+<button data-role="admin">أدمن</button>
+<button data-role="contributor">مساهم</button>
+<button data-role="visitor">زائر يقترح</button>
+</div>
+<p class="hint" id="roleHint"></p>
+</section>
+
+<section class="card">
+<h2>دور على مادة موجودة</h2>
+<p class="hint">المادة الأساسية واحدة، وكل جامعة وكلية لها اسمها وكودها مربوطين بيها. دور بأي اسم أو كود، واكتب الجامعة عشان نفس الكود في جامعة تانية ممكن يكون مادة مختلفة.</p>
+<label>اسم المادة أو كودها</label><input id="qSubject" placeholder="مثال: CS305 أو Algorithms">
+<label>الجامعة (اختياري)</label><input id="qUniversity" placeholder="مثال: جامعة القاهرة">
+<button type="button" class="searchBtn" id="searchSubjectBtn">دور</button>
+<div id="searchResults"></div>
+</section>
+
+<section class="card">
+<h2 id="formTitle">إضافة ماتيريال أو فيديو</h2>
+<p class="hint">قاعدة القبول: اللي بيشرح لازم يكون دكتور جامعة عربية فقط. البيانات اللي عليها نجمة إجبارية.</p>
+<form id="addForm" novalidate>
+<label>النوع *</label>
+<select id="fType"><option value="material">ماتيريال</option><option value="video">فيديو</option><option value="admin-request">طلب أكون أدمن</option><option value="message">رسالة</option></select>
+<label>العنوان *</label><input id="fTitle" required>
+<label>الرابط *</label><input id="fUrl" type="url" placeholder="https://…" required>
+<label>المادة الأساسية الموجودة</label>
+<select id="fExistingSubject"></select>
+<p class="hint">اختيار مادة موجودة يعبّي اسمها وبياناتها لوحده. لو مش موجودة اختار «مادة جديدة» واكتب اسمها الأساسي.</p>
+<div id="subjectAliases"></div>
+<div class="row">
+<div><label>اسم المادة الأساسي *</label><input id="fSubject" required></div>
+<div><label>اسمها عند الجامعة دي</label><input id="fAliasName" placeholder="لو مختلف عن الأساسي"></div>
+</div>
+<label>كود المادة عند الجامعة والكلية دي</label><input id="fCode" placeholder="الكود مربوط بالجامعة، مش بالمادة لوحدها">
+<div class="row">
+<div><label>دولة المادة *</label><input id="fCountry" value="مصر" required></div>
+<div><label>جامعة المادة *</label><input id="fUniversity" value="جامعة القاهرة" required></div>
+</div>
+<div class="row">
+<div><label>كلية المادة *</label><input id="fFaculty" value="كلية العلوم" required></div>
+<div><label>قسم المادة</label><input id="fDept"></div>
+</div>
+<div class="row">
+<div><label>السنة *</label><select id="fYear"><option>أولى</option><option>تانية</option><option>تالتة</option><option>رابعة</option></select></div>
+<div><label>الترم *</label><select id="fTerm"><option>ترم أول</option><option>ترم تاني</option></select></div>
+</div>
+<label>اسم الدكتور اللي بيشرح *</label><input id="fDoctor" required>
+<div class="row">
+<div><label>دولة الدكتور *</label><input id="fDoctorCountry" value="مصر" required></div>
+<div><label>جامعة الدكتور *</label><input id="fDoctorUniversity" value="جامعة القاهرة" required></div>
+</div>
+<div class="row">
+<div><label>كلية الدكتور *</label><input id="fDoctorFaculty" value="كلية العلوم" required></div>
+<div><label>قسم الدكتور *</label><input id="fDoctorDept" required></div>
+</div>
+<label>الدكتور ده دكتور جامعة عربية؟ *</label>
+<select id="fDoctorCheck"><option value="yes">أيوه، دكتور جامعة عربية</option><option value="no">لا</option></select>
+<div id="videoFields" class="hidden">
+<label>نص الفيديو المستخرج من يوتيوب</label>
+<textarea id="fTranscript" placeholder="الصق النص هنا ويتولد منه الكلمات والموضوعات"></textarea>
+<button type="button" class="ghost" id="genBtn">ولّد الكلمات والموضوعات من النص</button>
+<label>الكلمات المفتاحية</label><input id="fKeywords">
+<label>الموضوعات اللي اتشرحت (نقطة في كل سطر)</label><textarea id="fTopics"></textarea>
+</div>
+<label>وصف مختصر</label><textarea id="fDesc"></textarea>
+<label>اسمك (اختياري)</label><input id="fName">
+<div class="msg" id="formMsg"></div>
+<button class="primary" type="submit">ابعت للمراجعة</button>
+</form>
+</section>
+
+<section class="card" id="queueCard">
+<h2>قائمة المراجعة</h2>
+<p class="hint" id="queueHint"></p>
+<div id="queue"></div>
+</section>
+</main>
+<script>
+const KEY='ccsp-admin-demo-v1';
+const roleHints={owner:'مسؤول عام: يضيف ويشيل الناس ويغيّر أدوارهم ويراجع وينشر. بيظهر زي أي عضو فريق عادي.',admin:'أدمن: يراجع الاقتراحات ويوافق أو يرفض بسبب ويضيف ماتيريال وفيديوهات.',contributor:'مساهم: يضيف ماتيريال وروابط بس، وكل اللي يضيفه يدخل المراجعة، ما ينشرش بنفسه.',visitor:'زائر: يقترح ماتيريال أو فيديو أو يطلب يكون أدمن، واقتراحه يدخل قائمة المراجعة.'};
+let role='admin';
+const seed=[
+{id:'s1',type:'material',title:'ملخص Chapter 1 Algorithms',url:'https://drive.google.com/drive/folders/example-algo',subject:'Algorithms',code:'CS305',country:'مصر',university:'جامعة القاهرة',faculty:'كلية العلوم',year:'تالتة',term:'ترم أول',doctor:'دكتور المادة',doctorCountry:'مصر',doctorUniversity:'جامعة القاهرة',doctorFaculty:'كلية العلوم',doctorDept:'علوم الحاسب',doctorCheck:'yes',desc:'ملخص الشابتر الأول',by:'طالب',status:'new',reason:'',at:Date.now()-86400000},
+{id:'s2',type:'video',title:'محاضرة Database من قناة خارجية',url:'https://www.youtube.com/watch?v=example',subject:'Database',code:'CS307',country:'مصر',university:'جامعة القاهرة',faculty:'كلية العلوم',year:'تالتة',term:'ترم أول',doctor:'غير مؤكد',doctorCountry:'مصر',doctorUniversity:'جامعة القاهرة',doctorFaculty:'كلية العلوم',doctorDept:'علوم الحاسب',doctorCheck:'no',desc:'',by:'زائر',status:'new',reason:'',at:Date.now()-3600000}
+];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||seed}catch(e){return seed}}
+function save(items){localStorage.setItem(KEY,JSON.stringify(items))}
+let items=load();save(items);
+// المادة الأساسية واحدة، وكل اسم/كود بديل مربوط بجامعته وكليته، فالكود لوحده مش معرف.
+const SUBJECTS_KEY='ccsp-admin-subjects-v1';
+const cairoScience={country:'مصر',university:'جامعة القاهرة',faculty:'كلية العلوم',dept:'علوم الحاسب'};
+const subjectSeed=[
+{id:'algorithms',name:'Algorithms',year:'تالتة',term:'ترم أول',aliases:[{name:'Algorithms',code:'CS305',...cairoScience},{name:'الخوارزميات',code:'س305',...cairoScience}]},
+{id:'database',name:'Database',year:'تالتة',term:'ترم أول',aliases:[{name:'Database',code:'CS307',...cairoScience},{name:'Database',code:'CS308',...cairoScience}]},
+{id:'data-structures',name:'Data Structures',year:'تانية',term:'ترم تاني',aliases:[{name:'Data Structure',code:'س202',...cairoScience}]},
+{id:'oop',name:'OOP',year:'تانية',term:'ترم أول',aliases:[{name:'OOP',code:'س201',...cairoScience}]},
+{id:'digital-logic',name:'Digital Logic',year:'تالتة',term:'ترم أول',aliases:[{name:'Digital logic',code:'س302',...cairoScience}]},
+{id:'graphics',name:'Computer Graphics',year:'تالتة',term:'ترم أول',aliases:[{name:'Graphics',code:'س304',...cairoScience}]},
+{id:'system-analysis',name:'System Analysis',year:'تالتة',term:'ترم أول',aliases:[{name:'System analysis',code:'س309',...cairoScience}]}
+];
+function loadSubjects(){try{return JSON.parse(localStorage.getItem(SUBJECTS_KEY))||subjectSeed}catch(e){return subjectSeed}}
+function saveSubjects(){localStorage.setItem(SUBJECTS_KEY,JSON.stringify(subjects))}
+let subjects=loadSubjects();saveSubjects();
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[\s\-_]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function aliasLine(a){return `${a.name||''}${a.code?' ('+a.code+')':''} — ${a.university}، ${a.faculty}${a.dept?'، '+a.dept:''}، ${a.country}`}
+function searchSubjects(q,university){
+ q=norm(q);university=norm(university);const out=[];
+ for(const s of subjects)for(const a of s.aliases){
+  const nameHit=!q||norm(s.name).includes(q)||norm(a.name).includes(q)||norm(a.code)===q;
+  const uniHit=!university||norm(a.university).includes(university);
+  if(nameHit&&uniHit)out.push({subject:s,alias:a});
+ }
+ return out;
+}
+function codeConflict(subjectId,code,university,faculty){
+ if(!code)return null;
+ return subjects.find(s=>s.id!==subjectId&&s.aliases.some(a=>norm(a.code)===norm(code)&&norm(a.university)===norm(university)&&norm(a.faculty)===norm(faculty)))||null;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderSubjectOptions(selected){
+ $('fExistingSubject').innerHTML='<option value="">مادة جديدة</option>'+subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+ $('fExistingSubject').value=selected||'';
+}
+function fillFromSubject(s){
+ if(!s){$('subjectAliases').innerHTML='';return}
+ $('fSubject').value=s.name;$('fYear').value=s.year||'أولى';$('fTerm').value=s.term||'ترم أول';
+ const a=s.aliases[0];
+ if(a){$('fAliasName').value=a.name||'';$('fCode').value=a.code||'';$('fCountry').value=a.country||'';$('fUniversity').value=a.university||'';$('fFaculty').value=a.faculty||'';$('fDept').value=a.dept||''}
+ $('subjectAliases').innerHTML='<div class="alias"><b>أسماء وأكواد '+esc(s.name)+' عند الجامعات:</b><br>'+s.aliases.map(a=>esc(aliasLine(a))).join('<br>')+'</div>';
+}
+$('fExistingSubject').onchange=e=>fillFromSubject(subjects.find(s=>s.id===e.target.value));
+$('searchSubjectBtn').onclick=()=>{
+ const hits=searchSubjects($('qSubject').value,$('qUniversity').value);
+ $('searchResults').innerHTML=hits.length?hits.map(h=>`<div class="alias"><b>${esc(h.subject.name)}</b><br>${esc(aliasLine(h.alias))}<br><button type="button" class="ghost" data-pick="${esc(h.subject.id)}">استخدم المادة دي</button></div>`).join(''):'<p class="hint">مفيش مادة بالاسم أو الكود ده في الجامعة دي، ممكن تضيفها كمادة جديدة.</p>';
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{renderSubjectOptions(b.dataset.pick);fillFromSubject(subjects.find(s=>s.id===b.dataset.pick));$('formTitle').scrollIntoView({behavior:'smooth'})});
+};
+renderSubjectOptions('');
+function setRole(r){role=r;document.querySelectorAll('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===r));$('roleHint').textContent=roleHints[r];renderQueue()}
+document.querySelectorAll('#roles button').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
+$('fType').onchange=e=>$('videoFields').classList.toggle('hidden',e.target.value!=='video');
+const stop=new Set('في من إلى على أن إن ما لا هو هي كان يكون هذا هذه ذلك مع عن بعد قبل عند لدى بين غير كل أي أيضا ثم أو و يا له لها به بها فيه فيها عليه عليها منه منها الذي التي الذين لم لن قد لقد جدا يعني طب كده ايه يعني'.split(' '));
+$('genBtn').onclick=()=>{
+ const text=$('fTranscript').value.trim();if(!text)return;
+ const freq={};text.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).forEach(w=>{w=w.trim();if(w.length>3&&!stop.has(w))freq[w]=(freq[w]||0)+1});
+ $('fKeywords').value=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]).join('، ');
+ const sents=text.split(/[.؟!\n]/).map(s=>s.trim()).filter(s=>s.length>25);
+ $('fTopics').value=sents.slice(0,6).join('\n');
+};
+function normUrl(u){try{const x=new URL(u);return (x.hostname+x.pathname).toLowerCase().replace(/\/$/,'')}catch(e){return ''}}
+$('addForm').onsubmit=e=>{
+ e.preventDefault();
+ const msg=$('formMsg');msg.className='msg';msg.textContent='';
+ const d={id:'i'+Date.now(),type:$('fType').value,title:$('fTitle').value.trim(),url:$('fUrl').value.trim(),subjectId:$('fExistingSubject').value,subject:$('fSubject').value.trim(),aliasName:$('fAliasName').value.trim(),code:$('fCode').value.trim(),country:$('fCountry').value.trim(),university:$('fUniversity').value.trim(),faculty:$('fFaculty').value.trim(),dept:$('fDept').value.trim(),year:$('fYear').value,term:$('fTerm').value,doctor:$('fDoctor').value.trim(),doctorCountry:$('fDoctorCountry').value.trim(),doctorUniversity:$('fDoctorUniversity').value.trim(),doctorFaculty:$('fDoctorFaculty').value.trim(),doctorDept:$('fDoctorDept').value.trim(),doctorCheck:$('fDoctorCheck').value,transcript:$('fTranscript').value.trim(),keywords:$('fKeywords').value.trim(),topics:$('fTopics').value.trim(),desc:$('fDesc').value.trim(),by:$('fName').value.trim()||role,status:'new',reason:'',at:Date.now()};
+ const required=[['title','العنوان'],['url','الرابط'],['subject','المادة'],['country','دولة المادة'],['university','جامعة المادة'],['faculty','كلية المادة'],['doctor','اسم الدكتور'],['doctorCountry','دولة الدكتور'],['doctorUniversity','جامعة الدكتور'],['doctorFaculty','كلية الدكتور'],['doctorDept','قسم الدكتور']];
+ for(const[k,label]of required)if(!d[k]){msg.className='msg err';msg.textContent='ناقص: '+label+' إجباري.';return}
+ if(!normUrl(d.url)){msg.className='msg err';msg.textContent='الرابط مش صحيح، اكتبه كامل بيبدأ بـ https://';return}
+ if(items.some(i=>normUrl(i.url)===normUrl(d.url)&&i.status!=='rejected')){msg.className='msg err';msg.textContent='الرابط ده موجود قبل كده في قائمة المراجعة أو منشور، مش هنكرره.';return}
+ if(d.doctorCheck!=='yes'){d.status='rejected';d.reason='اللي بيشرح مش دكتور جامعة عربية، وقاعدة القبول دكتور جامعة عربية فقط.'}
+ // ربط المادة الأساسية باسمها وكودها عند الجامعة والكلية دي.
+ let subj=subjects.find(s=>s.id===d.subjectId)||subjects.find(s=>norm(s.name)===norm(d.subject));
+ const conflict=codeConflict(subj?subj.id:'',d.code,d.university,d.faculty);
+ if(conflict){msg.className='msg err';msg.textContent='الكود '+d.code+' في '+d.university+' — '+d.faculty+' مربوط أصلًا بمادة '+conflict.name+'، فمش هينفع يتربط بمادة تانية في نفس الجامعة والكلية. نفس الكود في جامعة تانية عادي.';return}
+ if(!subj){subj={id:'subject-'+Date.now(),name:d.subject,year:d.year,term:d.term,aliases:[]};subjects.push(subj)}
+ d.subjectId=subj.id;d.subject=subj.name;
+ const alias={name:d.aliasName||d.subject,code:d.code,country:d.country,university:d.university,faculty:d.faculty,dept:d.dept};
+ if(!subj.aliases.some(a=>norm(a.name)===norm(alias.name)&&norm(a.code)===norm(alias.code)&&norm(a.university)===norm(alias.university)&&norm(a.faculty)===norm(alias.faculty)))subj.aliases.push(alias);
+ saveSubjects();renderSubjectOptions(subj.id);fillFromSubject(subj);
+ items.unshift(d);save(items);renderQueue();
+ msg.className='msg '+(d.status==='rejected'?'err':'ok');
+ msg.textContent=d.status==='rejected'?('اترفض تلقائيًا: '+d.reason):'وصل للمراجعة، هيظهر للناس بعد موافقة الأدمن.';
+ e.target.reset();$('fCountry').value='مصر';$('fUniversity').value='جامعة القاهرة';$('fFaculty').value='كلية العلوم';$('fDoctorCountry').value='مصر';$('fDoctorUniversity').value='جامعة القاهرة';$('fDoctorFaculty').value='كلية العلوم';renderSubjectOptions(d.subjectId);fillFromSubject(subjects.find(s=>s.id===d.subjectId));$('videoFields').classList.add('hidden');
+};
+const statusBadge={new:'<span class="badge b-new">جديد</span>',approved:'<span class="badge b-ok">مقبول ومنشور</span>',rejected:'<span class="badge b-no">مرفوض</span>',fix:'<span class="badge b-fix">محتاج تعديل</span>'};
+function renderQueue(){
+ const canReview=role==='owner'||role==='admin';
+ $('queueHint').textContent=canReview?'راجع كل اقتراح وافتح رابطه قبل القبول. الرفض لازم بسبب مكتوب.':'قائمة المراجعة بتظهر للأدمن والمسؤول بس، اقتراحك وصل وهيتراجع.';
+ $('queue').innerHTML=canReview?items.map(i=>`
+ <div class="item"><h3>${esc(i.title)} ${statusBadge[i.status]||''}</h3>
+ <div class="meta">${esc(i.subject)}${i.aliasName&&i.aliasName!==i.subject?' (اسمها هنا: '+esc(i.aliasName)+')':''} ${esc(i.code)} · ${esc(i.year)} ${esc(i.term)}<br>${esc(i.country)} · ${esc(i.university)} · ${esc(i.faculty)}${i.dept?' · '+esc(i.dept):''}<br>الدكتور: ${esc(i.doctor)}${i.doctorUniversity?' — '+esc(i.doctorCountry)+'، '+esc(i.doctorUniversity)+'، '+esc(i.doctorFaculty)+'، '+esc(i.doctorDept):''} · اقترحه: ${esc(i.by)}<br><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a>
+ ${i.keywords?'<br>كلمات مفتاحية: '+esc(i.keywords):''}${i.topics?'<br>موضوعات: '+esc(i.topics).replace(/\n/g,'، '):''}${i.reason?'<br>سبب الرفض: '+esc(i.reason):''}</div>
+ ${i.status==='new'?`<div class="actions"><button class="approve" onclick="act('${i.id}','approved')">قبول ونشر</button><button class="ghost" onclick="act('${i.id}','fix')">محتاج تعديل</button><button class="reject" onclick="act('${i.id}','rejected')">رفض بسبب</button></div>`:''}
+ </div>`).join(''):'';
+}
+window.act=(id,status)=>{
+ const i=items.find(x=>x.id===id);if(!i)return;
+ if(status==='rejected'){const r=prompt('سبب الرفض (إجباري):');if(!r||!r.trim())return;i.reason=r.trim()}
+ i.status=status;i.reviewedBy=role;i.reviewedAt=Date.now();save(items);renderQueue();
+};
+setRole('admin');
+</script>
+</body>
+</html>
