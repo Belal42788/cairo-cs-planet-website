@@ -34,10 +34,13 @@
     const mats=(window.MATERIAL||[]).filter(s=>match(val,s.name+' '+s.code+' '+s.department));
     let h='<h2 class="sr-title">نتائج البحث عن «'+escH(val)+'»</h2>';
     const group=(title,items)=>{if(items)h+='<div class="sr-group"><h3>'+title+'</h3>'+items+'</div>';};
-    group('الدكاترة',docs.slice(0,6).map(([k,e])=>'<a class="sr-item" href="#doctor='+encodeURIComponent(k)+'"><span class="gr-badge doc">بروفايل دكتور</span><span>'+escH(typeof dispName==='function'?dispName(e.name):e.name)+'</span></a>').join(''));
+    /* Bilal 2026-12-31: search results are images only — doctor photo,
+       playlist cover, video thumbnail; names live in aria-labels only. */
+    const srGrid=(cls,items)=>items?'<div class="sr-grid '+cls+'">'+items+'</div>':'';
+    group('الدكاترة',docs.slice(0,8).map(([k,e])=>'<a class="sr-doc" href="#doctor='+encodeURIComponent(k)+'"><img src="'+escH(docPhoto(e.name))+'" alt="" loading="lazy" width="320" height="320"><span>'+escH(typeof titleName==='function'?titleName(e.name):e.name)+'</span></a>').join(''));
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
-    group('قوائم الفيديوهات',allPls.slice(0,12).map(d=>'<a class="sr-item" href="#subject='+encodeURIComponent(d.pid)+'"><span class="gr-badge">قائمة</span><span>'+escH(d.subject)+' — '+escH(d.playlist)+'</span></a>').join(''));
-    group('الفيديوهات',vids.slice(0,12).map(v=>'<a class="sr-item" href="#video='+v.v+'"><span class="gr-badge vid">فيديو</span><span>'+escH(v.t)+'</span></a>').join(''));
+    group('قوائم الفيديوهات',srGrid('sr-covers',allPls.slice(0,12).map(d=>'<a class="sr-img" href="#subject='+encodeURIComponent(d.pid)+'" aria-label="قائمة '+escH(d.playlist)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"></a>').join('')));
+    group('الفيديوهات',srGrid('sr-covers',vids.slice(0,12).map(v=>'<a class="sr-img" href="#video='+v.v+'" aria-label="فيديو '+escH(v.t)+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')));
     group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
       h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
@@ -47,7 +50,7 @@
       const res=await window.__transcriptSearch(val,4);
       if(my!==seq||q.value.trim()!==val||!res.length)return;
       const g=$('#srTranscript');if(!g)return;
-      g.innerHTML='<h3>اتقال في فيديو</h3>'+res.map(r=>'<a class="sr-item" href="#video='+r.vid+'"><span class="gr-badge tr">اتقال</span><span>'+escH(r.title)+(r.snip?'<small>'+escH(r.snip)+'</small>':'')+'</span></a>').join('');
+      g.innerHTML='<h3>اتقال في فيديو</h3><div class="sr-grid sr-covers">'+res.map(r=>'<a class="sr-img" href="#video='+r.vid+'" aria-label="فيديو '+escH(r.title)+(r.snip?' — '+escH(r.snip):'')+'"><img src="https://i.ytimg.com/vi/'+r.vid+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')+'</div>';
       g.hidden=false;
       const em=results.querySelector('.sr-empty');if(em)em.remove();
     }
@@ -124,11 +127,7 @@
     const btn=document.createElement('button');
     btn.type='button';btn.className='ticker-pause';btn.textContent='إيقاف الشريط';
     btn.setAttribute('aria-pressed','false');
-    btn.addEventListener('click',()=>{
-      const paused=ticker.classList.toggle('paused');
-      btn.textContent=paused?'تشغيل الشريط':'إيقاف الشريط';
-      btn.setAttribute('aria-pressed',paused?'true':'false');
-    });
+    btn.addEventListener('click',()=>{ticker.remove();}); /* Bilal: stop removes it */
     ticker.appendChild(btn);
   }
 

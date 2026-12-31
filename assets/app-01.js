@@ -8,9 +8,15 @@ activeFilters=document.getElementById('activeFilters'),empty=document.getElement
    Display helpers keep the stored Arabic values as they are. */
 const dispSubject=s=>s;
 const dispCode=c=>c;
-const dispName=n=>{const m=(n||'').trim().match(/^(د\.\s*)?(.*)$/);const rest=(m[2]||'').replace(/\s+وآخرين$/,'').trim();const words=rest?rest.split(/\s+/):[];return (m[1]||'')+words.slice(0,2).join(' ');};
+const dispName=n=>{const m=(n||'').trim().match(/^(د\.\s*)?(.*)$/);const rest=(m[2]||'').replace(/\s+وآخرين$/,'').trim();const words=rest?rest.split(/\s+/):[];const name=words.slice(0,2).join(' ');if(!m[1])return name;const fem=(typeof WOMEN_NAMES!=='undefined')&&WOMEN_NAMES.some(w=>name.includes(w));return (fem?'دكتورة ':'دكتور ')+name;};
 
-const titleName=n=>{const b=dispName(n).replace(/^د\.\s*/,'');if(!b||b.startsWith('بلال'))return b;
+/* Bilal 2026-12-31: always «دكتور كذا» in full, never «د.»; and people who
+   are not doctors (students, TAs, staff) get no title at all. Doctor status
+   comes from the data itself: a «د.» prefix, or the DOCMAP entry built from it. */
+const titleName=n=>{const raw=(n||'').trim();const b=dispName(raw).replace(/^(دكتور|دكتورة|د\.)\s*/,'');if(!b)return b;
+  const entry=(typeof DOCMAP!=='undefined')&&DOCMAP.get(docKey(raw));
+  const isDoc=/^د\./.test(raw)||/^دكتور/.test(raw)||!!(entry&&/^د\./.test(entry.name));
+  if(!isDoc)return b;
   const fem=(typeof WOMEN_NAMES!=='undefined')&&WOMEN_NAMES.some(w=>b.includes(w));
   return (fem?'دكتورة ':'دكتور ')+b;};
 const dispDept=d=>d;
@@ -87,8 +93,10 @@ function closeDoctor(){
   if(!document.body.classList.contains('subject-open'))document.title='Cairo CS Planet — علم يُنتفع به';
   dispatchEvent(new Event('doctor-route'));
 }
-function routeDoctor(){
-  const h=location.hash;if(routeInit&&h===currentHash&&!(/^#video=/.test(h)&&document.getElementById('videoPage')&&document.getElementById('videoPage').hidden)&&!(/^#subject=/.test(h)&&document.getElementById('subjectPage')&&!document.getElementById('subjectPage').querySelector('.sp-videos')))return;let restore=null;
+function routeDoctor(ev){
+  /* router sync drops the hash for a clean path; a bare routeDoctor() call
+     (e.g. after lazy data loads) must not close the open detail page */
+  const h=(ev&&ev.newURL)?new URL(ev.newURL).hash:(location.hash||(/^\/(doctor|playlist|video)\//.test(location.pathname)?currentHash:''));if(routeInit&&h===currentHash&&!(/^#video=/.test(h)&&document.getElementById('videoPage')&&document.getElementById('videoPage').hidden)&&!(/^#subject=/.test(h)&&document.getElementById('subjectPage')&&!document.getElementById('subjectPage').querySelector('.sp-videos')))return;let restore=null;
   if(routeInit&&h!==currentHash){
     if(navStack.length&&navStack[navStack.length-1].hash===h)restore=navStack.pop().scroll;
     else navStack.push({hash:currentHash,scroll:scrollY});

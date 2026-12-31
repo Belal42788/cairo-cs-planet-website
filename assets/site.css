@@ -939,3 +939,37 @@ body.searching .hero,body.searching .ticker{display:none!important}
 body.searching .search-bar{top:60px}
 body.searching .site-logo{display:none!important}
 .search-results{padding-top:96px}
+/* search results: images only (Bilal 2026-12-31) */
+.sr-grid{display:grid;gap:12px}
+.sr-covers{grid-template-columns:repeat(2,1fr)}
+.sr-docs{grid-template-columns:repeat(4,1fr)}
+.sr-img{display:block;border-radius:12px;overflow:hidden;line-height:0}
+.sr-img img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.sr-doc img{aspect-ratio:1}
+.sr-img:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (max-width:340px){.sr-docs{grid-template-columns:repeat(3,1fr)}}
+/* doctor search result: photo with name beside it */
+.sr-doc{display:flex;align-items:center;gap:14px;padding:8px 4px;color:var(--ink);text-decoration:none;font-size:17px;font-weight:700;border-bottom:1px solid var(--line)}
+.sr-doc img{width:64px;height:64px;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.sr-doc:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+/* Bilal comments 2026-12-31: ticker visible, phosphor CTA, video covers, material reset */
+.hero{min-height:calc(100svh - 138px)}
+.hero-cta{background:var(--lime,#BEF23C);color:#082078;border:2px solid var(--lime,#BEF23C);font-weight:900;min-height:54px;padding:12px 34px}
+.ticker{margin-bottom:0}
+.ticker-pause{min-height:44px}
+.vid-list{grid-template-columns:repeat(2,1fr);gap:14px}
+.vid-row{display:block;padding:0;border:0;background:none;box-shadow:none;border-radius:12px;overflow:hidden}
+.vid-row img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px}
+.vid-doc{display:block;padding:8px 2px 0;font-size:15px;font-weight:700;color:var(--ink,#082078);text-align:center}
+.vid-row:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.mat-grid{display:block}
+.mat-year{position:sticky;top:118px;background:#fff;color:#082078;font-size:19px;margin:22px 0 4px;padding:10px 2px;border-bottom:3px solid var(--lime,#BEF23C);z-index:3}
+.mat-card{display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line,#E3EBFB);border-radius:0;padding:14px 2px;background:#fff}
+.mat-main{flex:1;min-width:0}
+.mat-card h3{font-size:17px;margin:0 0 4px}
+.mat-meta{margin:0;font-size:14px;color:#33477d}
+.mat-code{display:inline-block;background:#EEF3FF;color:#082078;border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px}
+.mat-links{flex:0 0 auto;justify-content:flex-end}
+.mat-none{font-size:13px;color:#33477d}
+@media (max-width:340px){.mat-card{flex-direction:column;align-items:stretch}.mat-links{justify-content:flex-start}}
+.mat-year{border:0;border-bottom:3px solid var(--lime,#BEF23C);border-radius:0}

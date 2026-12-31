@@ -36,6 +36,9 @@
   }
   // keep visible path canonical as the app navigates by hash
   function sync() {
+    /* a clean detail/tab path with no hash is already canonical; the delayed
+       popstate sync must not bounce it back to '/' */
+    if (!location.hash && hashForPath(location.pathname)) return;
     var p = pathForHash(location.hash);
     if (p && p !== location.pathname) {
       history.replaceState(null, '', p);
