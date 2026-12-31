@@ -853,3 +853,8 @@ body{padding-bottom:112px}
 .vp-play-btn img{width:92px;height:auto;filter:drop-shadow(0 12px 26px rgba(2,10,40,.5))}
 .bottom-nav{gap:4px}
 .bottom-nav button{font-size:12.5px;padding:0 2px;border-radius:16px}
+
+/* clean cover: YouTube logo beside the watch label, never over the cover */
+.vp-yt{gap:10px}
+.vp-yt-logo{width:34px;height:auto;display:block}
+.vp-yt-top{margin-top:12px}

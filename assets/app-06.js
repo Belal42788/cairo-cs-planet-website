@@ -65,9 +65,10 @@ let VIDEO_DESC={};
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
     const descHtml=descText?('<div class="vp-desc"><h3 class="vp-desc-h">وصف الفيديو</h3><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div>'):'';
     const ytUrl='https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'');
-    page.innerHTML=backBtn+'<a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="شغل الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span class="vp-play-btn"><img src="/icons/youtube.svg" alt="يوتيوب"></span></a>'+
+    page.innerHTML=backBtn+'<a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="اضغط عشان تشوف الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""></a>'+
+      '<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'"><img class="vp-yt-logo" src="/icons/youtube.svg" alt="يوتيوب"><span>اضغط عشان تشوف الفيديو</span></a>'+
       '<h2 class="vp-title">'+esc(o.t)+'</h2>'+
-      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+'<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'">شوف الفيديو على يوتيوب</a>'+
+      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
       docCard+descHtml+
       (o.heads&&o.heads.length?'<h3 class="vp-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div>':'')+
       ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
