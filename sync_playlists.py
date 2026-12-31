@@ -15,8 +15,11 @@ to index.html in the shape the site expects:
   proxy breaks verification; CI must not use it.
 """
 import json
+import os
 import pathlib
+import re
 import sys
+import tempfile
 
 from yt_dlp import YoutubeDL
 
@@ -38,10 +41,26 @@ def extract(url, no_check_cert):
         return ydl.extract_info(url, download=False)
 
 
+PID_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
+THUMB_RE = re.compile(r"^https://i\.ytimg\.com/[A-Za-z0-9_./-]+$")
+
+
 def clean_thumb(entry):
     thumbs = entry.get("thumbnails") or []
     url = thumbs[-1].get("url", "") if thumbs else ""
-    return url.split("?")[0]  # drop sqp/rs tracking params -> plain hqdefault
+    url = url.split("?")[0]  # drop sqp/rs tracking params -> plain hqdefault
+    return url if THUMB_RE.match(url) else ""
+
+
+def write_atomic(path, text):
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        pathlib.Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def main():
@@ -63,8 +82,13 @@ def main():
         )
 
     out = []
+    seen = set()
     for e in entries:
         pid = e["id"]
+        if not PID_RE.match(pid) or pid in seen:
+            print(f"warn: skipping suspicious/duplicate playlist id {pid!r}")
+            continue
+        seen.add(pid)
         title = e.get("title") or pid
         if pid in old:
             count = old[pid].get("count", 0)
@@ -94,9 +118,9 @@ def main():
             }
         )
 
-    OUT.write_text(
-        json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+    if len(out) < MIN_EXPECTED:
+        sys.exit("ABORT: too few valid playlists after validation; file untouched.")
+    write_atomic(OUT, json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(f"public playlists: {len(out)} -> {OUT}")
 
 

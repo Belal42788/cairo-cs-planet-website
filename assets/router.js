@@ -1,0 +1,53 @@
+/* Cairo CS Planet router 2026-12-31: real paths over the existing hash app.
+   Converts /playlists, /playlist/<id>, /videos, /video/<id>,
+   /video/<id>/transcript, /doctors, /doctor/<name>, /material, /contact
+   to the internal hash the app already understands, and keeps the visible
+   path canonical when the hash changes. Old hash links keep working. */
+(function () {
+  var TAB_PATH = { subjects: '/playlists', videos: '/videos', doctors: '/doctors', material: '/material' };
+  function hashForPath(p) {
+    var m;
+    if (p === '/' || p === '/index.html') return '';
+    if (p === '/playlists') return '#tab-subjects';
+    if (p === '/videos') return '#tab-videos';
+    if (p === '/doctors') return '#tab-doctors';
+    if (p === '/material') return '#tab-material';
+    if (p === '/contact') { window.__gotoContact = true; return '#tab-material'; }
+    if ((m = p.match(/^\/playlist\/(.+)$/))) return '#subject=' + m[1];
+    if ((m = p.match(/^\/video\/([\w-]+)\/transcript$/))) return '#transcript=' + m[1];
+    if ((m = p.match(/^\/video\/([\w-]+)$/))) return '#video=' + m[1];
+    if ((m = p.match(/^\/doctor\/(.+)$/))) return '#doctor=' + m[1];
+    return null;
+  }
+  function pathForHash(h) {
+    var m;
+    if (!h || h === '#') return '/';
+    if ((m = h.match(/^#tab-(subjects|videos|doctors|material)$/))) return TAB_PATH[m[1]];
+    if ((m = h.match(/^#subject=(.+)$/))) return '/playlist/' + m[1];
+    if ((m = h.match(/^#video=([\w-]+)(?:@.+)?$/))) return '/video/' + m[1];
+    if ((m = h.match(/^#transcript=([\w-]+)$/))) return '/video/' + m[1] + '/transcript';
+    if ((m = h.match(/^#doctor=(.+)$/))) return '/doctor/' + m[1];
+    return null;
+  }
+  // entry via a real path: seed the internal hash before the app boots
+  if (!location.hash) {
+    var h = hashForPath(location.pathname);
+    if (h) history.replaceState(null, '', location.pathname + h);
+  }
+  // keep visible path canonical as the app navigates by hash
+  function sync() {
+    var p = pathForHash(location.hash);
+    if (p && p !== location.pathname) {
+      history.replaceState(null, '', p + location.hash);
+    }
+  }
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', function () { setTimeout(sync, 0); });
+  document.addEventListener('DOMContentLoaded', function () {
+    sync();
+    if (window.__gotoContact) {
+      var el = document.getElementById('contact');
+      if (el) setTimeout(function () { el.scrollIntoView(); }, 350);
+    }
+  });
+})();
