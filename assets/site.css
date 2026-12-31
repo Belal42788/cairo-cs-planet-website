@@ -829,3 +829,27 @@ body.transcript-open .hero,body.transcript-open main#subjects,body.transcript-op
 .term{background:#EEF3FF;border:1px solid #D7E2FA;color:#082078;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:800;line-height:1.4}
 .taught-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;background:#fff;border:1.5px solid #0945C7;border-radius:12px;color:#082078;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
 .taught-rest[hidden]{display:none}
+
+/* Bilal 2026-12-31 comments: search above ticker, floating bottom nav,
+   taught peek half-line, play at top of video page */
+.hero .wrap{z-index:5}
+.ticker{z-index:1}
+.search-dock.docked{z-index:140}
+.bottom-nav{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:22px;padding:8px;box-shadow:0 14px 34px rgba(8,32,120,.38)}
+body{padding-bottom:112px}
+.to-top{bottom:116px!important}
+.taught-rest.peek{display:block;max-height:26px;overflow:hidden;position:relative;margin-top:2px;
+ -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
+.taught-rest.peek .terms{margin:0}
+.taught-toggle{width:auto;min-height:44px;margin:8px auto 0;padding:0 26px;border-radius:999px;background:#082078;color:#BEF23C;border:0;box-shadow:0 8px 20px rgba(8,32,120,.28)}
+.vp-play{position:relative;display:block;border-radius:18px;overflow:hidden}
+.vp-play .vp-thumb{border-radius:18px}
+.vp-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vp-play-btn span{width:76px;height:76px;border-radius:50%;background:rgba(8,32,120,.88);border:2px solid #BEF23C;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(2,10,40,.45)}
+.vp-play-btn svg{width:30px;height:30px;fill:#BEF23C;margin-inline-start:5px}
+.vp-yt-top{margin-top:14px}
+
+.vp-play-btn span{display:none}
+.vp-play-btn img{width:92px;height:auto;filter:drop-shadow(0 12px 26px rgba(2,10,40,.5))}
+.bottom-nav{gap:4px}
+.bottom-nav button{font-size:12.5px;padding:0 2px;border-radius:16px}

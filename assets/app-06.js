@@ -31,16 +31,16 @@ let VIDEO_DESC={};
     if(fewTerms.length)h+=chips(fewTerms,6);
     if(fewHeads.length)h+='<ul class="vp-heads">'+fewHeads.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
     if(restHeads.length||restTerms.length){
-      h+='<div class="taught-rest" hidden>'+(restTerms.length?chips(restTerms,18):'')+
+      h+='<div class="taught-rest peek">'+(restTerms.length?chips(restTerms,18):'')+
         (restHeads.length?'<ul class="vp-heads">'+restHeads.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'+
         '<button type="button" class="taught-toggle" aria-expanded="false">'+btnLabel+'</button>';}
     return h;}
   function wireToggles(root){root.querySelectorAll('.taught-toggle').forEach(b=>{b.onclick=function(){
-    const rest=b.previousElementSibling;const open=rest.hidden;rest.hidden=!open;
+    const rest=b.previousElementSibling;const open=rest.classList.contains('peek');rest.classList.toggle('peek',!open);
     b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));};
     b.dataset.label=b.textContent;});}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.taught-toggle');if(!b||b.dataset.wired)return;
-    const rest=b.previousElementSibling;if(!rest)return;const open=rest.hidden;rest.hidden=!open;
+    const rest=b.previousElementSibling;if(!rest)return;const open=rest.classList.contains('peek');rest.classList.toggle('peek',!open);
     if(!b.dataset.label)b.dataset.label=b.textContent;
     b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));});
   window.__ensureSlots=ensureSlots;
@@ -64,13 +64,14 @@ let VIDEO_DESC={};
     const docCard=docName?('<div class="vp-doc"><a class="vp-doc-main" href="#doctor='+encodeURIComponent(docName)+'">'+docAva(docName)+'<span class="vp-doc-text"><span class="vp-doc-name">'+esc(titleName(docName))+'</span><span class="vp-doc-sub">اللي بيشرح الفيديو'+(o.s?' · '+esc(o.s):'')+'</span></span></a>'+(contactLinks(docName)||'')+'</div>'):'';
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
     const descHtml=descText?('<div class="vp-desc"><h3 class="vp-desc-h">وصف الفيديو</h3><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div>'):'';
-    page.innerHTML=backBtn+'<img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt="">'+
+    const ytUrl='https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'');
+    page.innerHTML=backBtn+'<a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="شغل الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span class="vp-play-btn"><img src="/icons/youtube.svg" alt="يوتيوب"></span></a>'+
       '<h2 class="vp-title">'+esc(o.t)+'</h2>'+
-      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
+      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+'<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'">شوف الفيديو على يوتيوب</a>'+
       docCard+descHtml+
       (o.heads&&o.heads.length?'<h3 class="vp-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div>':'')+
       ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
-      '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a>'+'<a class="vp-yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'')+'">شوف الفيديو على يوتيوب</a>';
+      '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a>';
     document.getElementById('doctorPage').hidden=true;
     document.getElementById('subjectPage').hidden=true;
     document.body.classList.remove('doctor-open','subject-open');
