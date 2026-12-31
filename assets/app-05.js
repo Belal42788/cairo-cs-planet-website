@@ -11,7 +11,12 @@ let VIDEOS=[];
     const q=vq.value.trim();
     const res=q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.slice(0,20);
     vc.textContent=q?('لقينا '+res.length+' فيديو'):'أول 20 فيديو — اكتب عشان تدور في الكل';
-    vl.innerHTML=res.slice(0,30).map(v=>'<a class="vid-row" href="#video='+v.v+'"><img loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt=""><span><span class="vt">'+esc2(v.t)+'</span><br><span class="vs">'+esc2(v.s)+'</span><span class="vk">'+esc2(v.k.slice(0,140))+'</span></span></a>').join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
+    /* Bilal 2026-12-31: cover only, explainer under it; data on video page */
+    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتور|دكتورة)\s*[^\-]+)$/);if(m)return m[1].trim();
+      const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
+      return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
+    vl.innerHTML=res.slice(0,30).map(v=>{const dn=docOf(v);
+      return '<a class="vid-row" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+(dn?'<span class="vid-doc">'+esc2(typeof titleName==='function'?titleName(dn):dn)+'</span>':'')+'</a>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
   }
   if(vq){vq.addEventListener('input',renderVideos);renderVideos();}
   // bottom nav: real tabs. One section visible at a time, instant switch
