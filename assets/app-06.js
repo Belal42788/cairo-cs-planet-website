@@ -15,13 +15,44 @@ let VIDEO_DESC={};
       const sp=document.createElement('script');
       sp.src='/assets/data/video-pdfs.js';sp.onload=done;sp.onerror=done;document.head.appendChild(sp);});
     return slotsPromise;}
+
+  const STOP=new Set(['lec','lecture','part','sec','section','chapter','ch','the','and','for','with','from','شرح','بالعربي']);
+  function termsOf(heads){const seen=new Map();
+    (heads||[]).forEach(h=>{(String(h).match(/[A-Za-z][A-Za-z0-9+#.-]*(?: [A-Za-z][A-Za-z0-9+#.-]*){0,2}/g)||[]).forEach(t=>{
+      t=t.trim().replace(/[.-]+$/,'');const k=t.toLowerCase();
+      if(t.length<3||STOP.has(k))return;
+      if(!seen.has(k))seen.set(k,{t,n:0});seen.get(k).n++;});});
+    return [...seen.values()].sort((a,b)=>b.n-a.n).map(x=>x.t);}
+  function chips(terms,limit){return '<div class="terms">'+terms.slice(0,limit).map(t=>'<span class="term" dir="ltr">'+esc(t)+'</span>').join('')+'</div>';}
+  function taughtBlock(heads,terms,btnLabel){
+    const fewHeads=(heads||[]).slice(0,3),restHeads=(heads||[]).slice(3);
+    const fewTerms=terms.slice(0,6),restTerms=terms.slice(6,24);
+    let h='';
+    if(fewTerms.length)h+=chips(fewTerms,6);
+    if(fewHeads.length)h+='<ul class="vp-heads">'+fewHeads.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    if(restHeads.length||restTerms.length){
+      h+='<div class="taught-rest" hidden>'+(restTerms.length?chips(restTerms,18):'')+
+        (restHeads.length?'<ul class="vp-heads">'+restHeads.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'+
+        '<button type="button" class="taught-toggle" aria-expanded="false">'+btnLabel+'</button>';}
+    return h;}
+  function wireToggles(root){root.querySelectorAll('.taught-toggle').forEach(b=>{b.onclick=function(){
+    const rest=b.previousElementSibling;const open=rest.hidden;rest.hidden=!open;
+    b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));};
+    b.dataset.label=b.textContent;});}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.taught-toggle');if(!b||b.dataset.wired)return;
+    const rest=b.previousElementSibling;if(!rest)return;const open=rest.hidden;rest.hidden=!open;
+    if(!b.dataset.label)b.dataset.label=b.textContent;
+    b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));});
   window.__ensureSlots=ensureSlots;
   window.__playlistVideos=function(pid){
     if(!slotsReady){ensureSlots().then(()=>{if(typeof routeDoctor==='function')routeDoctor();});
       return '<h3 class="sp-h">فيديوهات القائمة</h3><p class="sub">بنحمل الفيديوهات…</p>';}
     const list=byPid[pid]||[];
     if(!list.length)return '';
-    return '<h3 class="sp-h">فيديوهات القائمة ('+list.length+')</h3><div class="sp-videos">'+
+    const allHeads=list.flatMap(o=>o.heads||[]);
+    const plTerms=termsOf(allHeads);
+    const taught=plTerms.length?('<h3 class="sp-h">اللي هتتعلمه في القائمة</h3><div class="taught">'+taughtBlock([],plTerms,'عرض كل اللي اتشرح في القائمة')+'</div>'):'';
+    return taught+'<h3 class="sp-h">فيديوهات القائمة ('+list.length+')</h3><div class="sp-videos">'+
       list.map(o=>'<a class="sp-vid" href="#video='+o.v+'@'+encodeURIComponent(pid)+'"><img loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span>'+esc(o.t)+'</span></a>').join('')+'</div>';
   };
   window.__openVideo=function(vid,pid){
@@ -37,7 +68,7 @@ let VIDEO_DESC={};
       '<h2 class="vp-title">'+esc(o.t)+'</h2>'+
       '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
       docCard+descHtml+
-      (o.heads&&o.heads.length?'<h3 class="vp-h">في الفيديو ده</h3><ul class="vp-heads">'+o.heads.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>':'')+
+      (o.heads&&o.heads.length?'<h3 class="vp-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div>':'')+
       ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
       '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a>'+'<a class="vp-yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'')+'">شوف الفيديو على يوتيوب</a>';
     document.getElementById('doctorPage').hidden=true;

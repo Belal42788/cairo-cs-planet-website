@@ -824,3 +824,8 @@ body.transcript-open .hero,body.transcript-open main#subjects,body.transcript-op
 .vp-transcript+.vp-yt{margin-top:12px}
 .gr-badge.tr{background:#082078;color:#BEF23C}
 .gr-tr{flex-wrap:wrap}.gr-tr .gr-t{flex:1;min-width:0}.gr-snip{flex:0 0 100%;display:block;font-size:13px;font-weight:600;color:#33477d;line-height:1.7;margin-top:3px}
+
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.term{background:#EEF3FF;border:1px solid #D7E2FA;color:#082078;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:800;line-height:1.4}
+.taught-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;background:#fff;border:1.5px solid #0945C7;border-radius:12px;color:#082078;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+.taught-rest[hidden]{display:none}
