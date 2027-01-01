@@ -45,6 +45,11 @@ let VIDEO_DESC={};
     b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));});
   window.__ensureSlots=ensureSlots;
   window.__playlistVideos=function(pid){
+    if(pid==='walid-youssef-digital-logic'){
+      const u='https://t.me/+uPZ2rU-1G9BmYjI0';
+      return '<h3 class="sp-h">فيديوهات القائمة (24)</h3><p class="sub">الفيديوهات على Telegram بس، والقناة خاصة: انضم الأول عشان تظهر لك.</p><div class="sp-videos">'+
+        Array.from({length:24},(_,i)=>'<a class="sp-vid" target="_blank" rel="noopener" href="'+u+'"><img loading="lazy" decoding="async" width="480" height="270" src="/walid-youssef/cover.jpg" alt=""><span>فيديو '+String(i+1).padStart(2,'0')+' — Digital Logic · محتاج انضمام للقناة أولًا</span></a>').join('')+'</div>';
+    }
     if(!slotsReady){ensureSlots().then(()=>{if(typeof routeDoctor==='function')routeDoctor();});
       return '<h3 class="sp-h">فيديوهات القائمة</h3><p class="sub">بنحمل الفيديوهات…</p>';}
     const list=byPid[pid]||[];
