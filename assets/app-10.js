@@ -141,16 +141,11 @@
     foot.appendChild(upd);
   }
 
-  /* ticker: pause button, single read for screen readers */
+  /* ticker stays moving; no stop button (Bilal 2027-01-01) */
   const ticker=$('.ticker');
   if(ticker){
     const track=ticker.querySelector('.ticker-track');
     if(track)track.setAttribute('aria-hidden','true');
-    const btn=document.createElement('button');
-    btn.type='button';btn.className='ticker-pause';btn.textContent='إيقاف الشريط';
-    btn.setAttribute('aria-pressed','false');
-    btn.addEventListener('click',()=>{ticker.remove();}); /* Bilal: stop removes it */
-    ticker.appendChild(btn);
   }
 
   /* images: small covers, dimensions, alt text */

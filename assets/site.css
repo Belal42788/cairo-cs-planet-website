@@ -920,7 +920,6 @@ body.searching main,body.searching .videos-sec,body.searching .doctors-sec,body.
 /* ticker pause */
 .ticker{position:relative}
 .ticker.paused .ticker-track{animation-play-state:paused}
-.ticker-pause{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;border:1px solid var(--lime);border-radius:var(--r-pill);padding:6px 14px;font-size:13px;min-height:36px;z-index:2}
 .tick-item{font-weight:600}
 /* footer nav + updated */
 .foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:20px auto 6px}
@@ -956,7 +955,6 @@ body.searching .site-logo{display:none!important}
 .hero{min-height:calc(100svh - 138px)}
 .hero-cta{background:var(--lime,#BEF23C);color:#082078;border:2px solid var(--lime,#BEF23C);font-weight:900;min-height:54px;padding:12px 34px}
 .ticker{margin-bottom:0}
-.ticker-pause{min-height:44px}
 .vid-list{grid-template-columns:repeat(2,1fr);gap:14px}
 .vid-row{display:block;padding:0;border:0;background:none;box-shadow:none;border-radius:12px;overflow:hidden}
 .vid-row img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px}
