@@ -924,8 +924,8 @@ body.searching main,body.searching .videos-sec,body.searching .doctors-sec,body.
 .tick-item{font-weight:600}
 /* footer nav + updated */
 .foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:20px auto 6px}
-.foot-nav a{color:#fff;display:inline-flex;align-items:center}
-.foot-updated{color:#c9d8ff;font-size:14px}
+.foot-nav a{color:#082078;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.foot-updated{color:#33477d;font-size:14px}
 /* to-top above bottom nav, smaller */
 .to-top{bottom:92px!important}
 /* long lists: content-visibility keeps scroll light */

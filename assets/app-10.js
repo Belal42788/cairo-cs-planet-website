@@ -4,6 +4,28 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const norm=s=>(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const match=(q,t)=>{const n=norm(t);return norm(q).split(' ').filter(Boolean).every(w=>n.includes(w));};
+
+  /* Arabic subject aliases (2027-01-01): students search «شبكات» not
+     "NETWORK". Keyed by course code; CS and س spellings both covered. */
+  const ALIAS={'CS101':'جافا برمجة','س101':'جافا برمجة','CS201':'برمجة كائنية اوب جافا','س201':'برمجة كائنية اوب جافا',
+  'CS202':'هياكل بيانات تراكيب بيانات','س202':'هياكل بيانات تراكيب بيانات','CS302':'منطق رقمي تصميم رقمي ديجيتال','س302':'منطق رقمي تصميم رقمي ديجيتال',
+  'CS303':'هندسة برمجيات رياكت نيتف','CS304':'رسوميات جرافيك كمبيوتر جرافيكس','س304':'رسوميات جرافيك كمبيوتر جرافيكس',
+  'CS305':'خوارزميات الجوريزم','س305':'خوارزميات الجوريزم','CS306':'معمارية حاسب تنظيم حاسب اركيتكشر',
+  'CS307':'قواعد بيانات داتابيز اوراكل','س307':'قواعد بيانات داتابيز اوراكل','CS308':'قواعد بيانات داتابيز هايبرنيت','س308':'قواعد بيانات داتابيز هايبرنيت',
+  'CS309':'تحليل نظم ميرن','س309':'تحليل نظم ميرن','CS316':'هياكل ملفات ملفات','CS317':'نظم موزعة انظمة موزعة',
+  'CS401':'شبكات نتورك','س401':'شبكات نتورك','CS402':'تشفير كريبتوجرافي امن معلومات','CS403':'نظرية حساب اوتوماتا',
+  'CS406':'محاكاة نمذجة','CS407':'مترجمات كومبايلر','CS408':'ذكاء اصطناعي برولوج','CS411':'نظرية اعداد',
+  'CS415':'نظم معلومات ادارية','CS417':'شبكات عصبية','CS426':'اندرويد كوتلن','CS428':'امن شبكات حماية شبكات نتورك سيكيورتي',
+  'ر110':'جبر','ر131':'تفاضل حساب','ر132':'تكامل حساب','ر170':'ميكانيكا','ر211':'جبر خطي هندسة','ر212':'جبر خطي جبر مجرد',
+  'ر213':'رياضيات متقطعة ديسكريت نظرية رسوم توافقيات','Math213':'رياضيات متقطعة ديسكريت نظرية رسوم توافقيات',
+  'ر231':'تفاضل متعدد تحليلية حساب متقدم','ر232':'مبادئ تحليل رياضي','ر241':'معادلات تفاضلية',
+  'ر271':'ميكانيكا استاتيكا','ر272':'ميكانيكا ديناميكا','ر305':'جبر بولي منطق','ر306':'جبر بولي منطق',
+  'ر331':'تحليل حقيقي','ر332':'تحليل حقيقي','ر351':'تحليل عددي','ر352':'تحليل عددي','ر355':'تحليل تقريبي','ر356':'تحليل تقريبي',
+  'ر411':'نظرية اعداد','ر441':'معادلات تفاضلية جزئية','ر442':'معادلات تفاضلية جزئية',
+  'ر451':'حلول عددية معادلات جزئية','ر481':'تحليل دالي','ر482':'تحليل دالي','ر493':'برمجة خطية','ر494':'برمجة غير خطية',
+  'ص201':'احصاء','ص301':'عمليات عشوائية احتمالات','ف101':'فيزياء','ف102':'فيزياء','ك101':'كيمياء','ك102':'كيمياء',
+  'ع101':'حاسب الي اكتشاف الحاسب','ع102':'انجليزي لغة انجليزية','ع108':'تاريخ فلسفة علوم'};
+  const aliasOf=code=>String(code||'').split(/[&،,]/).map(c=>ALIAS[c.trim()]||'').join(' ');
   const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   /* --- search out of hero: sticky bar above content --- */
@@ -26,12 +48,12 @@
     if(val.length<2){results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');return;}
     if(window.ensureVideos)await ensureVideos();
     if(my!==seq)return;
-    const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+(d.doctors||[]).join(' ')));
+    const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+aliasOf(d.code)+' '+(d.doctors||[]).join(' ')));
     const docs=[...DOCMAP.entries()].filter(([k,e])=>match(val,k+' '+e.name));
     const docKeys=new Set(docs.map(([k])=>k));
     const docPls=(window.DATA||DATA).filter(d=>(d.doctors||[]).some(n=>docs.some(([k,e])=>norm(n).includes(norm(e.name).split(' ').slice(-2).join(' '))||norm(k)===norm(n))));
-    const vids=(window.VIDEOS||[]).filter(v=>match(val,v.t+' '+v.s+' '+v.k));
-    const mats=(window.MATERIAL||[]).filter(s=>match(val,s.name+' '+s.code+' '+s.department));
+    const vids=(window.VIDEOS||[]).filter(v=>match(val,v.t+' '+v.s+' '+v.k+' '+aliasOf((v.s.match(/\(([^)]+)\)/)||[])[1])));
+    const mats=(typeof MATERIAL!=='undefined'?MATERIAL:[]).filter(s=>match(val,s.name+' '+s.code+' '+s.department+' '+aliasOf(s.code)));
     let h='<h2 class="sr-title">نتائج البحث عن «'+escH(val)+'»</h2>';
     const group=(title,items)=>{if(items)h+='<div class="sr-group"><h3>'+title+'</h3>'+items+'</div>';};
     /* Bilal 2026-12-31: search results are images only — doctor photo,
@@ -41,9 +63,9 @@
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
     group('قوائم الفيديوهات',srGrid('sr-covers',allPls.slice(0,12).map(d=>'<a class="sr-img" href="#subject='+encodeURIComponent(d.pid)+'" aria-label="قائمة '+escH(d.playlist)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"></a>').join('')));
     group('الفيديوهات',srGrid('sr-covers',vids.slice(0,12).map(v=>'<a class="sr-img" href="#video='+v.v+'" aria-label="فيديو '+escH(v.t)+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')));
-    group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
+    group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
-      h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
+      h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
     h+='<div class="sr-group" id="srTranscript" hidden><h3>اتقال في فيديو</h3></div>';
     results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');window.scrollTo(0,0);
     if(val.length>=3&&window.__transcriptSearch){

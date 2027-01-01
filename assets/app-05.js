@@ -12,7 +12,7 @@ let VIDEOS=[];
     const res=q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.slice(0,20);
     vc.textContent=q?('لقينا '+res.length+' فيديو'):'أول 20 فيديو — اكتب عشان تدور في الكل';
     /* Bilal 2026-12-31: cover only, explainer under it; data on video page */
-    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتور|دكتورة)\s*[^\-]+)$/);if(m)return m[1].trim();
+    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+)$/);if(m)return m[1].trim();
       const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
       return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
     vl.innerHTML=res.slice(0,30).map(v=>{const dn=docOf(v);

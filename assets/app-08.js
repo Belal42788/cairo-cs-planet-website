@@ -15,7 +15,7 @@
     const row=s=>{
       const links=[];
       if(s.drive_subject_folder)links.push('<a class="drive" target="_blank" rel="noopener" href="'+escM(s.drive_subject_folder)+'">درايف</a>');
-      (s.telegram||[]).forEach((u,i)=>links.push('<a target="_blank" rel="noopener" href="'+escM(u)+'">تيليجرام'+((s.telegram.length>1)?' '+(i+1):'')+'</a>'));
+      (s.telegram||[]).forEach((u,i)=>links.push('<a target="_blank" rel="noopener" href="'+escM(u.url||u)+'">تيليجرام'+((s.telegram.length>1)?' '+(i+1):'')+'</a>'));
       (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u)links.push('<a target="_blank" rel="noopener" href="'+escM(u)+'">ملف مباشر</a>')});
       return '<article class="mat-card"><div class="mat-main"><h3>'+escM(s.name)+'</h3><p class="mat-meta"><span class="mat-code">'+escM(s.code)+'</span> '+escM(s.department)+'</p></div><div class="mat-links">'+(links.join('')||'<span class="mat-none">لسه مفيش لينك، اقترحه من تحت</span>')+'</div></article>';};
     let h='';
