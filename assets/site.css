@@ -973,3 +973,5 @@ body.searching .site-logo{display:none!important}
 .mat-year{border:0;border-bottom:3px solid var(--lime,#BEF23C);border-radius:0}
 
 .ext-badge{display:inline-block;background:#BEF23C;color:#082078;font-weight:800;border-radius:999px;padding:2px 10px;font-size:.85em;margin:4px 0}
+
+.vp-tg{background:#0b3d91}.tg-access-badge{background:#BEF23C;color:#082078;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900;margin-inline-start:8px;white-space:nowrap}

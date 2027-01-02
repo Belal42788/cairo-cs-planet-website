@@ -78,7 +78,7 @@ let VIDEO_DESC={};
       '<div class="vp-sections">'+docCard+descHtml+
       (o.heads&&o.heads.length?'<section class="vp-sec vp-sec-taught"><h3 class="vp-sec-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div></section>':'')+
       '<section class="vp-sec vp-sec-files"><h3 class="vp-sec-h">ملف ونص الفيديو</h3><div class="vp-files">'+
-      ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
+      ((window.VIDEO_PDFS&&window.VIDEO_PDFS[o.v])||[]).map(p=>p[2]==='telegram'?'<a class="vp-pdf vp-tg" target="_blank" rel="noopener" href="'+esc(p[1])+'">ملف المحاضرة على Telegram: '+esc(p[0])+' <span class="tg-access-badge">'+esc(p[3]||'')+'</span></a>':'<a class="vp-pdf" target="_blank" rel="noopener" href="'+esc(p[1])+'">'+(/\.pdf$/i.test(p[0])?'PDF المحاضرة: ':'ملف المحاضرة: ')+esc(p[0])+'</a>').join('')+
       '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a></div></section></div>';
     document.getElementById('doctorPage').hidden=true;
     document.getElementById('subjectPage').hidden=true;
