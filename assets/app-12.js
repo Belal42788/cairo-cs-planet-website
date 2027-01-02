@@ -62,12 +62,12 @@
   /* ---- Drive files + new Telegram posts on the playlist page ---- */
   let matPromise=null;
   function loadMaterialLive(){
-    if(!matPromise)matPromise=Promise.all([fetchJson('/drive-live.json'),fetchJson('/telegram-live.json')])
-      .then(([drive,tg])=>{
+    if(!matPromise)matPromise=Promise.all([fetchJson('/drive-live.json'),fetchJson('/telegram-live.json'),fetchJson('/telegram-files.json')])
+      .then(([drive,tg,tgFiles])=>{
         const byCode={};
         const add=(src,kind)=>{Object.entries((src&&src.subjects)||{}).forEach(([code,items])=>{
           const k=normCode(code);byCode[k]=byCode[k]||{};byCode[k][kind]=items;});};
-        add(drive,'drive');add(tg,'telegram');
+        add(drive,'drive');add(tg,'telegram');add(tgFiles,'telegramFiles');
         return byCode;
       }).catch(()=>({}));
     return matPromise;
@@ -110,17 +110,42 @@
             if(seg.every(x=>x[i]===first[i]))prefix=first.slice(0,i+1).join(' / ')+' / ';else break;}}
         const gLabel=g=>{let x=prefix&&g.startsWith(prefix)?g.slice(prefix.length):g;
           x=x.replace(/\s*\/\s*/g,' · ').trim();return x||'ملفات المادة';};
-        h+='<h3 class="sp-h">ملفات المادة على Drive ('+files.length+')</h3>'+
+        /* Bilal 2027-01-02: folder rows looked exactly like file buttons,
+           so he read them as the file link itself. Folder = navy bar with
+           a folder icon and a chevron; file = white row with a file icon
+           and an «افتح الملف» chip, indented under its folder. */
+        const folderIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+        const fileIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+        const chev='<svg class="lf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        h+='<h3 class="sp-h">ملفات المادة على Drive ('+files.length+' ملف)</h3>'+
+          '<p class="lf-hint">الملفات متقسمة فولدرات. دوس على اسم الفولدر عشان يفتح، وكل سطر تحته ملف لوحده، دوس عليه يفتح الملف على Drive.</p>'+
           [...groups.entries()].map(([g,items])=>
-            '<details class="live-files"><summary>'+esc(gLabel(g))+' ('+items.length+')</summary>'+
+            '<details class="live-files"><summary>'+folderIco+
+            '<span class="lf-gname">'+esc(gLabel(g))+'</span>'+
+            '<span class="lf-count">'+items.length+' ملف</span>'+chev+'</summary>'+
+            '<div class="sp-list lf-list">'+items.map(f=>
+              '<a class="lf-file" target="_blank" rel="noopener" href="'+esc(f.url)+'">'+fileIco+
+              '<span class="lf-fname">'+esc(f.name)+'</span>'+
+              '<span class="lf-open">افتح الملف ↗</span></a>').join('')+
+            '</div></details>').join('');
+      }
+      /* all channel files from the pinned indexes + post-index scan
+         (telegram-files.json), grouped like Drive; live new posts that
+         are not in the index yet join as their own group */
+      const tgFiles=codes.flatMap(c=>(byCode[c]||{}).telegramFiles||[]);
+      const knownUrls=new Set(tgFiles.map(f=>f.url));
+      posts.filter(p=>!knownUrls.has(p.url)).forEach(p=>
+        tgFiles.push({name:p.text||'بوست جديد في القناة',url:p.url,cat:'جديد في القناة'}));
+      if(tgFiles.length){
+        const groups=new Map();
+        tgFiles.forEach(f=>{const g=f.cat||'ملفات القناة';
+          if(!groups.has(g))groups.set(g,[]);groups.get(g).push(f);});
+        h+='<h3 class="sp-h">ملفات المادة على Telegram ('+tgFiles.length+')</h3>'+
+          [...groups.entries()].map(([g,items])=>
+            '<details class="live-files"><summary>'+esc(g)+' ('+items.length+')</summary>'+
             '<div class="sp-list">'+items.map(f=>
               '<a target="_blank" rel="noopener" href="'+esc(f.url)+'">'+esc(f.name)+'</a>').join('')+
             '</div></details>').join('');
-      }
-      if(posts.length){
-        h+='<h3 class="sp-h">جديد في قناة Telegram</h3><div class="sp-list">'+
-          posts.map(p=>'<a target="_blank" rel="noopener" href="'+esc(p.url)+'">'+
-            esc(p.text||'بوست جديد في القناة')+'</a>').join('')+'</div>';
       }
       if(!h)return;
       const anchor=page.querySelector('.sp-actions');

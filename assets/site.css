@@ -1273,10 +1273,24 @@ body.subject-open .quick-links,body.doctor-open .quick-links,body.video-open .qu
 .card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{background:linear-gradient(100deg,#e3ebfb 40%,#f4f8ff 50%,#e3ebfb 60%);background-size:200% 100%;animation:skl-shimmer 1.3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.skl,.card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{animation:none}}
 
-/* auto-sync live material (app-12): Drive file groups on playlist page */
+/* auto-sync live material (app-12): Drive file groups on playlist page.
+   Bilal 2027-01-02: folder rows looked like file buttons. Folder is now
+   a navy bar (folder icon + count + chevron); each file is a white row
+   (file icon + «افتح الملف» chip) indented under its folder. */
+.lf-hint{margin:0 0 12px;color:#3D5A9E;font-weight:600;line-height:1.7}
 .live-files{margin:0 0 9px}
-.live-files summary{min-height:44px;display:flex;align-items:center;cursor:pointer;background:#EEF3FF;border:1px solid #C9DBFF;border-radius:14px;padding:12px 14px;color:#082078;font-weight:700}
-.live-files .sp-list{margin-top:9px}
+.live-files summary{min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;background:#082078;border:1px solid #082078;border-radius:14px;padding:12px 14px;color:#fff;font-weight:800}
+.live-files summary::-webkit-details-marker{display:none}
+.live-files summary svg{width:22px;height:22px;flex:none}
+.live-files .lf-gname{flex:1;min-width:0;line-height:1.5}
+.live-files .lf-count{flex:none;background:#BEF23C;color:#082078;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.live-files .lf-chev{transition:transform .2s}
+.live-files[open] .lf-chev{transform:rotate(180deg)}
+.live-files .lf-list{margin:9px 0 0;margin-inline-start:14px;padding-inline-start:12px;border-inline-start:3px solid #C9DBFF}
+.live-files .lf-file{display:flex;align-items:center;gap:10px;background:#fff}
+.live-files .lf-file svg{width:20px;height:20px;flex:none;color:#3D5A9E}
+.live-files .lf-fname{flex:1;min-width:0;overflow-wrap:anywhere}
+.live-files .lf-open{flex:none;background:#EEF3FF;border:1px solid #C9DBFF;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;color:#082078}
 
 /* Bilal 2027-01-02: subject/doctor/video pages were bare screens —
    no header, no search, no bottom nav, stretched cover, empty doctor
