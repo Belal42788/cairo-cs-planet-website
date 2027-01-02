@@ -1124,3 +1124,31 @@ html,body{overflow-anchor:none}
 .mat-choice a{display:flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;background:#f4f7ff;color:#082078;font-weight:800;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
 .mat-web{width:auto!important;border-radius:999px!important;padding:0 16px!important;font-weight:900;color:#082078;font-size:14px;white-space:nowrap}
 @media(max-width:420px){.mat-code{display:none}.mat-ic{width:46px;height:46px}}
+
+/* Bilal 2027-01-02: slim search background, ticker in every section,
+   tidier material rows */
+:root{--search-gap:6px}
+.search-dock{padding:3px!important;gap:4px!important;box-shadow:0 6px 18px rgba(8,32,120,.12)!important}
+.search-dock .searchbox{height:46px!important}
+.search-dock .filter-btn{width:46px!important;height:46px!important;flex-basis:46px!important}
+.search-dock.docked{width:min(640px,calc(100vw - 16px))!important}
+.search-slot{min-height:54px}
+.videos-sec,.doctors-sec,.mat-sec,.contact-sec{scroll-margin-top:128px}
+body.tabbed .ticker{visibility:visible!important}
+.mat-subjects{display:grid;gap:8px}
+@media(min-width:861px){.mat-subjects{grid-template-columns:1fr 1fr}}
+.mat-subject{padding:10px 14px!important;border:1.5px solid #dbe4fb;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(8,32,120,.05)}
+.mat-row{min-height:48px;gap:8px}
+.mat-sub-name{font-size:17px;line-height:1.45;overflow-wrap:normal;word-break:normal}
+.mat-ics{gap:6px}
+.mat-ic{width:44px;height:44px;min-height:44px}
+.mat-ic svg{width:24px;height:24px}
+.mat-ic img{width:27px}
+.mat-extra-label{margin:10px 2px 0;font-size:14px;font-weight:900;color:#5a6a9a}
+.mat-extra-links .mat-row{flex-wrap:wrap}
+.mat-extra-links .mat-sub-name{flex:1 1 90px}
+.mat-web{height:44px;min-height:44px;padding:0 14px!important;font-size:13.5px}
+.mat-year-chips{margin-bottom:12px}
+.mat-chip{min-height:46px;border-radius:999px}
+.search-bar{padding:6px 12px 8px!important;border-bottom:0!important;box-shadow:0 4px 14px rgba(8,32,120,.06)!important}
+.search-bar .search-slot{margin:0 auto!important;min-height:0!important}

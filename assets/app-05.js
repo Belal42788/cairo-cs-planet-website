@@ -29,9 +29,10 @@ let VIDEOS=[];
   const btns=[...document.querySelectorAll('.bottom-nav button')];
   const tabScroll={};let currentTab='subjects';
   const detailOpen=()=>/doctor-open|subject-open|video-open|transcript-open/.test(document.body.className);
-  const sectionTop=id=>{const t=document.getElementById(id);if(!t)return 0;
-    const bar=document.getElementById('topbar'),sb=document.getElementById('searchBar');
-    const off=(bar?bar.offsetHeight:60)+(sb?sb.offsetHeight:84)+18;
+  const sectionTop=id=>{const sec=document.getElementById(id);if(!sec)return 0;const t=sec.querySelector('h2')||sec;
+    const bar=document.getElementById('topbar'),dock=document.getElementById('searchBar')||document.getElementById('searchDock');
+    /* same start for every section: heading just under bar + search */
+    const off=(bar?bar.offsetHeight:60)+(dock?dock.offsetHeight:70)+12;
     return Math.max(0,Math.round(t.getBoundingClientRect().top+scrollY-off));};
   function markActive(){btns.forEach(x=>{const on=x.dataset.nav===currentTab;
     x.classList.toggle('active',on);

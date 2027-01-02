@@ -13,12 +13,14 @@
   }
   function update(){
     const on=!document.body.classList.contains('doctor-open')&&!document.body.classList.contains('subject-open')
-      && slot.getBoundingClientRect().top<=stickLine();
+      && ((document.body.dataset.tab&&document.body.dataset.tab!=='subjects')
+          || slot.getBoundingClientRect().top<=stickLine());
     dock.classList.toggle('docked',on);
   }
   let ticking=false;
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update();});}},{passive:true});
   addEventListener('resize',update);
   addEventListener('doctor-route',update);
+  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['data-tab','class']});
   update();
 })();

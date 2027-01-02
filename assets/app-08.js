@@ -9,7 +9,18 @@
   function renderMat(){
     if(!grid)return;
     const val=(q.value||'').trim().toLowerCase();
-    const rows=MATERIAL.filter(s=>(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)));
+    /* Bilal: subjects in department-plan order (term 1 then term 2,
+       compulsory then electives); off-plan subjects (e.g. Electronics)
+       stay, at the end of their year under «مواد إضافية». */
+    const PLAN_ORDER=['ر110','ر131','ص100','ف101','ك101','ر132','ر170','CS101','ف102','ك102','ع101','ع102','ع103','ع108',
+      'ر211','ر231','ر271','CS201','ص201','ر212','ر213','ر232','ر241','ر272','CS202',
+      'CS302','CS304','CS305','CS307','CS309','ر305','ر331','ر351','ر355','ر361','CS316',
+      'CS303','CS306','CS308','ر306','ر311','ر332','ر352','ر356','ر362','CS317',
+      'ر411','CS401','CS403','ر441','ر481','CS406','CS415','CS417','CS426',
+      'CS402','CS407','CS408','ر442','ر451','ر482','CS427','CS428','ر493','ر494'];
+    const planIdx=c=>{const i=PLAN_ORDER.indexOf(String(c||'').replace(/^س/,'CS').replace(/\s/g,''));return i<0?999:i;};
+    const rows=MATERIAL.filter(s=>(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)))
+      .slice().sort((a,b)=>a.year-b.year||planIdx(a.code)-planIdx(b.code));
     const escM=typeof esc==='function'?esc:(x=>String(x??''));
     const names=['','أولى','تانية','تالتة','رابعة'];
     if(!val&&!openYear){
@@ -48,10 +59,12 @@
     const yearBlock=yy=>{
       const ys=shown.filter(s=>s.year===yy); if(!ys.length)return '';
       let extra='';
-      if(yy===1)extra='<article class="mat-subject"><div class="mat-row"><span class="mat-sub-name">روابط سنة أولى العامة</span>'+
+      if(yy===1)extra='<article class="mat-subject mat-extra-links"><div class="mat-row"><span class="mat-sub-name">روابط عامة</span>'+
         '<span class="mat-ics"><a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home">ماتيريال سنة أولى</a>'+
         '<a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://www.3loomangyana.site/">علومنجي</a></span></div></article>';
-      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+ys.map(subjectCard).join('')+extra+'</div></section>';
+      const inPlan=ys.filter(s=>planIdx(s.code)<999),offPlan=ys.filter(s=>planIdx(s.code)>=999);
+      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+inPlan.map(subjectCard).join('')+
+        (offPlan.length?'<p class="mat-extra-label">مواد إضافية</p>'+offPlan.map(subjectCard).join(''):'')+extra+'</div></section>';
     };
     let h=(openYear&&!val?'<div class="mat-year-chips">'+[1,2,3,4].map(yy=>'<button type="button" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'</button>').join('')+'</div>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
@@ -63,6 +76,15 @@
       panel.hidden=!open;b.setAttribute('aria-expanded',String(open));
     }));
   }
+  /* Bilal: tapping anywhere else on screen hides the choice list */
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-choice]'))return;
+    grid.querySelectorAll('.mat-choice').forEach(x=>x.hidden=true);
+    grid.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-expanded','false'));
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+    grid.querySelectorAll('.mat-choice').forEach(x=>x.hidden=true);
+    grid.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-expanded','false'));}});
   if(q){q.addEventListener('input',renderMat);renderMat();}
   const form=document.getElementById('contactForm');
   if(form)form.addEventListener('submit',e=>{
