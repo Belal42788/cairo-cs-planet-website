@@ -1951,3 +1951,12 @@ body.tabbed:not([data-tab="subjects"]) .playlists-sec{padding-top:18px}
    as the subjects home page: 30px sides on phone, 56px on desktop. */
 .playlists-sec{max-width:1680px;width:100%;margin:0 auto;padding:18px 56px 70px}
 @media(max-width:860px){.playlists-sec{padding-inline:30px}}
+
+/* Bilal 2027-01-02: section nav now has SIX buttons (subjects,
+   playlists, doctors, videos, material, contact) but the grid was
+   still repeat(5), so «تواصل» wrapped to a second row OUTSIDE the
+   nav box, hanging over the hero/search on desktop and under the
+   bar on phone. Six columns, wider box on desktop. */
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(min-width:861px){.bottom-nav{max-width:760px!important}}
+@media(max-width:860px){.bottom-nav button{font-size:11px;padding-inline:1px}}
