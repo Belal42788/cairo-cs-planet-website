@@ -319,18 +319,7 @@ function renderTelegram(){if(!document.getElementById('tgGrid'))return; /* teleg
   }).join('');
 }
 renderTelegram();
-/* Auto-sync hook: when the site is hosted, a scheduled job publishes
-   playlists-live.json next to this file (from the YouTube Data API).
-   Any public playlist not baked in below appears automatically.
-   On a local file:// copy the fetch simply fails and baked data is used. */
-if(location.protocol!=='file:'){
-  fetch('/playlists-live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(live=>{
-    if(!Array.isArray(live))return;
-    const known=new Set(DATA.map(d=>d.pid)); let added=0;
-    live.forEach(d=>{if(d&&d.pid&&!known.has(d.pid)){DATA.push(Object.assign({subject:d.playlist||'مادة جديدة',code:'',doctor:'',doctors:[],dept:'علوم عامة',year:0,type:'محاضرات',count:0,img:''},d));added++;}});
-    if(added)apply(false);
-  }).catch(()=>{});
-}
+/* Auto-sync merge lives in assets/app-12.js (YouTube/Drive/Telegram). */
 /* Top bar + planet flight (Bilal 2026-12-30): a small scroll starts
    one complete eased flight of the planet into the bar; back at the
    top it flies home. Hysteresis (dock >24, undock <8) avoids flicker,

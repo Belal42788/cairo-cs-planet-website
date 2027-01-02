@@ -17,6 +17,18 @@
 /playlists-live.json
   Cache-Control: public, max-age=3600
 
+/youtube-live.json
+  Cache-Control: public, max-age=300
+
+/drive-live.json
+  Cache-Control: public, max-age=300
+
+/telegram-live.json
+  Cache-Control: public, max-age=300
+
+/youtube-baseline.json
+  Cache-Control: public, max-age=86400
+
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

@@ -7,9 +7,29 @@ let VIDEO_DESC={};
   function buildSlots(){if(slotsReady)return;slotsReady=true;
     (window.VIDEO_SLOTS||[]).forEach(s=>{const o={v:s[0],pid:s[1],doc:s[2],t:s[3],s:s[4],heads:s[5],sum:s[6]};
       if(o.pid)(byPid[o.pid]=byPid[o.pid]||[]).push(o);
-      if(!byVid[o.v])byVid[o.v]=o;});}
+      if(!byVid[o.v])byVid[o.v]=o;});
+    /* Auto-sync (app-12): new videos append at the end of their playlist,
+       removed/private videos disappear, a title changed on YouTube (differs
+       from the frozen baseline) replaces the curated one. */
+    const live=window.__liveYT;
+    if(live&&Array.isArray(live.playlists))live.playlists.forEach(p=>{
+      if(!p.videos||!p.videos.length)return;
+      const pl=(typeof DATA!=='undefined')?DATA.find(d=>d.pid===p.pid):null;
+      const liveIds=new Set(p.videos.map(v=>v[0]));
+      byPid[p.pid]=(byPid[p.pid]||[]).filter(o=>liveIds.has(o.v));
+      p.videos.forEach(([vid,t])=>{
+        const o=byPid[p.pid].find(x=>x.v===vid);
+        if(o){const base=live.baseline&&live.baseline.videos[vid];
+          if(base&&base!==t)o.t=t;}
+        else{const no={v:vid,pid:p.pid,doc:'',t,s:pl?pl.subject:'',heads:[],sum:''};
+          byPid[p.pid].push(no);if(!byVid[vid])byVid[vid]=no;}
+      });
+    });}
   function ensureSlots(){if(slotsReady)return Promise.resolve();
-    if(!slotsPromise)slotsPromise=new Promise(res=>{let left=2;const done=()=>{if(--left===0){buildSlots();res();}};
+    if(!slotsPromise)slotsPromise=new Promise(res=>{let left=3;const done=()=>{if(--left===0){buildSlots();res();}};
+      /* wait briefly for the auto-sync data so new videos are included */
+      Promise.race([window.__liveReady||Promise.resolve(),
+        new Promise(r=>setTimeout(r,3500))]).then(done,done);
       const sc=document.createElement('script');
       sc.src='/assets/data/video-slots.js';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
       const sp=document.createElement('script');

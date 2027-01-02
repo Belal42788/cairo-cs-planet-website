@@ -1,0 +1,52 @@
+name: Auto-sync YouTube + Drive + Telegram
+# Permanent automatic updates (Bilal 2027-01-02): every hour, pull public
+# YouTube playlists/videos (yt-dlp, no key), Drive subject folders
+# (embedded folder view, no key) and new Telegram channel posts (bot
+# polling, needs the TELEGRAM_BOT_TOKEN Actions secret; no-op without it).
+# Scripts rewrite their JSON only when content changed, so an unchanged
+# hour commits nothing and burns no Cloudflare Pages build.
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly
+  workflow_dispatch:
+  push:
+    paths:
+      - "sync_youtube.py"
+      - "sync_drive.py"
+      - "sync_telegram.py"
+      - ".github/workflows/sync-auto.yml"
+permissions:
+  contents: write
+concurrency:
+  group: sync-auto
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install yt-dlp (public tool, no YouTube API key/secret)
+        run: pip install --upgrade yt-dlp
+      - name: Sync YouTube playlists and videos
+        run: python3 sync_youtube.py
+      - name: Sync Drive subject folders
+        run: python3 sync_drive.py
+      - name: Sync new Telegram posts (no-op until the secret is added)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 sync_telegram.py
+      - name: Commit if changed
+        run: |
+          git config user.name "auto-sync"
+          git config user.email "actions@github.com"
+          git add youtube-live.json playlists-live.json drive-live.json telegram-live.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Auto-sync YouTube/Drive/Telegram"
+            git push
+          fi

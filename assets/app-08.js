@@ -3,6 +3,7 @@
 
 
 (function(){
+  window.__renderMat=()=>renderMat();
   const grid=document.getElementById('matGrid'),q=document.getElementById('matQ'),
         cnt=document.getElementById('matCount');
   let openYear=1; /* Bilal: enter material directly, year chips on top */

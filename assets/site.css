@@ -1272,3 +1272,8 @@ body.subject-open .quick-links,body.doctor-open .quick-links,body.video-open .qu
 /* lazy images: shimmer behind the image until it loads */
 .card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{background:linear-gradient(100deg,#e3ebfb 40%,#f4f8ff 50%,#e3ebfb 60%);background-size:200% 100%;animation:skl-shimmer 1.3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.skl,.card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{animation:none}}
+
+/* auto-sync live material (app-12): Drive file groups on playlist page */
+.live-files{margin:0 0 9px}
+.live-files summary{min-height:44px;display:flex;align-items:center;cursor:pointer;background:#EEF3FF;border:1px solid #C9DBFF;border-radius:14px;padding:12px 14px;color:#082078;font-weight:700}
+.live-files .sp-list{margin-top:9px}
