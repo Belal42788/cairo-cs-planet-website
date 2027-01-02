@@ -13,6 +13,7 @@
     if (p === '/doctors') return '#tab-doctors';
     if (p === '/material') return '#tab-material';
     if (p === '/contact') return '#tab-contact';
+    if ((m = p.match(/^\/subject\/(.+)$/))) return '#material-subject=' + m[1];
     if ((m = p.match(/^\/playlist\/(.+)$/))) return '#subject=' + m[1];
     if ((m = p.match(/^\/video\/([\w-]+)\/transcript$/))) return '#transcript=' + m[1];
     if ((m = p.match(/^\/video\/([\w-]+)$/))) return '#video=' + m[1];
@@ -23,6 +24,7 @@
     var m;
     if (!h || h === '#') return '/';
     if ((m = h.match(/^#tab-(subjects|videos|doctors|material|contact)$/))) return TAB_PATH[m[1]];
+    if ((m = h.match(/^#material-subject=(.+)$/))) return '/subject/' + m[1];
     if ((m = h.match(/^#subject=(.+)$/))) return '/playlist/' + m[1];
     if ((m = h.match(/^#video=([\w-]+)(?:@.+)?$/))) return '/video/' + m[1];
     if ((m = h.match(/^#transcript=([\w-]+)$/))) return '/video/' + m[1] + '/transcript';

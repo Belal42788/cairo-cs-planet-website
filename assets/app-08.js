@@ -47,7 +47,8 @@
       if(s.drive_subject_folder)dr.push(['فولدر المادة',s.drive_subject_folder]);
       (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u&&/drive\.google/.test(u))dr.push(['ملف إضافي',u]);});
       const tg=(s.telegram||[]).map((u,i)=>[(u.label||('قناة المادة'+(s.telegram.length>1?' '+(i+1):''))),u.url||u]);
-      return '<article class="mat-subject"><div class="mat-row"><span class="mat-sub-name">'+escM(s.name)+'</span><span class="mat-code">'+escM(s.code)+'</span>'+
+      const skey=norm(s.code).split('&')[0];
+      return '<article class="mat-subject"><div class="mat-row"><a class="mat-sub-name mat-sub-link" href="#material-subject='+encodeURIComponent(skey)+'">'+escM(s.name)+'</a><span class="mat-code">'+escM(s.code)+'</span>'+
         '<span class="mat-ics">'+iconBtn('drive','Drive '+s.name,dr)+iconBtn('tg','Telegram '+s.name,tg)+iconBtn('yt','YouTube '+s.name,yt)+'</span></div></article>';
     };
     const yearBlock=yy=>{
@@ -57,7 +58,15 @@
         '<span class="mat-ics"><a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home">ماتيريال سنة أولى</a>'+
         '</span></div></article>';
       const inPlan=ys.filter(s=>planIdx(s.code)<999),offPlan=ys.filter(s=>planIdx(s.code)>=999);
-      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+inPlan.map(subjectCard).join('')+
+      /* Bilal 2027-01-02: division by terms too — each year split into
+         ترم أول / ترم تاني from the official plan; subjects the plan
+         does not place stay under «من غير ترم محدد», never guessed. */
+      const termOf=window.__termOfCode||(()=>0);
+      const termBlock=(label,list)=>list.length?'<p class="mat-term-label">'+label+'</p>'+list.map(subjectCard).join(''):'';
+      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+
+        termBlock('ترم أول',inPlan.filter(s=>termOf(s.code)===1))+
+        termBlock('ترم تاني',inPlan.filter(s=>termOf(s.code)===2))+
+        termBlock('من غير ترم محدد',inPlan.filter(s=>!termOf(s.code)))+
         (offPlan.length?'<p class="mat-extra-label">مواد إضافية</p>'+offPlan.map(subjectCard).join(''):'')+extra+'</div></section>';
     };
     let h=(!val?'<div class="mat-year-chips" role="tablist" aria-label="اختار السنة">'+[1,2,3,4].map(yy=>'<button type="button" role="tab" aria-selected="'+(yy===(f&&f.year!=='الكل'?Number(f.year):openYear))+'" class="mat-chip'+(yy===(f&&f.year!=='الكل'?Number(f.year):openYear)?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'<small>'+MATERIAL.filter(x=>x.year===yy).length+' مادة</small></button>').join('')+'</div>':'')+years.map(yearBlock).join('');

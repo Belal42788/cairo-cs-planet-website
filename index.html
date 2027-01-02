@@ -25,10 +25,10 @@
 <meta name="twitter:title" content="Cairo CS Planet — علم يُنتفع به">
 <meta name="twitter:description" content="في حاسبات أو هندسة أو علوم حاسب أو رياضة؟ يبقى مكانك هنا: شرح موثوق من دكاترة جامعة القاهرة، وكل مادة معاها الماتيريال والتيليجرام والدرايف.">
 <meta name="twitter:image" content="https://cairo-cs-planet.pages.dev/og-image.png">
-<script src="/assets/router.js?v=20270102a"></script>
+<script src="/assets/router.js?v=20270102b"></script>
 <link rel="preload" href="/assets/cairo.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{background:#082078}body{margin:0;background:#fff;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}.hero{background:linear-gradient(180deg,#082078,#0945C7);min-height:465px}@media(min-width:861px){.hero{min-height:560px}}</style>
-<link rel="stylesheet" href="/assets/site.css?v=20270102z14">
+<link rel="stylesheet" href="/assets/site.css?v=20270102z3">
 
 
 
@@ -62,11 +62,17 @@
       <input id="q" name="q" type="search" placeholder="دوّر بالمادة أو الدكتور أو الكود…" autocomplete="off">
       <button type="submit">ابحث</button>
     </form>
-      <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filtersPanel" aria-label="إظهار فلاتر القسم والسنة والنوع" title="الفلاتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/></svg></button>
+      <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filtersPanel" aria-label="إظهار الفلاتر" title="الفلاتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/></svg></button>
       <div class="filters" id="filtersPanel">
       <label class="fwrap"><span class="sr-only">القسم</span><select id="fDept" name="dept"><option value="الكل">كل الأقسام</option><option>علوم الحاسب</option><option>الرياضيات</option><option>علوم عامة</option></select></label>
       <label class="fwrap"><span class="sr-only">السنة</span><select id="fYear" name="year"><option value="الكل">كل السنين</option><option value="1">سنة أولى</option><option value="2">سنة تانية</option><option value="3">سنة تالتة</option><option value="4">سنة رابعة</option></select></label>
       <label class="fwrap"><span class="sr-only">النوع</span><select id="fType" name="type"><option value="الكل">كل الأنواع</option><option>محاضرات</option><option>عملي / سكاشن</option></select></label>
+      <label class="fwrap"><span class="sr-only">الترم</span><select id="fTerm" name="term"><option value="الكل">كل الترمات</option><option value="1">ترم أول</option><option value="2">ترم تاني</option></select></label>
+      <label class="fwrap"><span class="sr-only">المادة</span><select id="fSubject" name="subject"><option value="الكل">كل المواد</option></select></label>
+      <label class="fwrap"><span class="sr-only">عدد الفيديوهات</span><select id="fCount" name="count"><option value="الكل">كل الأحجام</option><option value="short">قصيرة: لحد 10 فيديوهات</option><option value="mid">متوسطة: 11 ل25 فيديو</option><option value="long">طويلة: أكتر من 25 فيديو</option></select></label>
+      <label class="fwrap"><span class="sr-only">الماتيريال</span><select id="fMat" name="mat"><option value="الكل">كل الماتيريال</option><option value="telegram">ليها تيليجرام</option><option value="drive">ليها درايف</option><option value="both">ليها تيليجرام ودرايف</option></select></label>
+      <label class="fwrap"><span class="sr-only">الشارح</span><select id="fDoc" name="doc"><option value="الكل">كل الشارحين</option><option value="doctor">شرح دكتور</option><option value="student">شرح طالب أو معيد</option></select></label>
+      <label class="fwrap"><span class="sr-only">الترتيب</span><select id="fSort" name="sort"><option value="الكل">الترتيب الافتراضي</option><option value="most">الأكثر فيديوهات</option><option value="least">الأقل فيديوهات</option><option value="alpha">أبجدي</option></select></label>
     </div>
     </div></div>
   </div>
@@ -155,7 +161,7 @@
   </div>
 </footer>
 
-<script src="/assets/app-01.js?v=20270102x"></script>
+<script src="/assets/app-01.js?v=20270102y"></script>
 <script src="/assets/app-02.js?v=20270102b"></script>
 <button class="to-top" id="toTopBtn" type="button" aria-label="اطلع فوق خالص" title="اطلع فوق خالص"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
 <script src="/assets/app-03.js"></script>
@@ -200,7 +206,8 @@
 
 <script src="/assets/data/doctor-profiles.js"></script>
 <script src="/assets/data/material.js?v=20270102l"></script>
-<script src="/assets/app-08.js?v=20270102n"></script>
+<script>if(window.__populateSubjectFilter)__populateSubjectFilter();if(window.apply&&(new URLSearchParams(location.search).get("mat")||new URLSearchParams(location.search).get("subject")))apply(false);</script>
+<script src="/assets/app-08.js?v=20270102o"></script>
 
 <script src="/assets/app-09.js?v=20270102m"></script>
 <script src="/assets/app-10.js?v=20270102u"></script>
