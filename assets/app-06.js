@@ -36,7 +36,7 @@ let VIDEO_DESC={};
           else if(Date.now()-t0>3500)res();else setTimeout(chk,80);})();});
       Promise.race([waitLive,new Promise(r=>setTimeout(r,4000))]).then(done,done);
       const sc=document.createElement('script');
-      sc.src='/assets/data/video-slots.js?v=20270102a';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
+      sc.src='/assets/data/video-slots.js?v=20270102b';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
       const sp=document.createElement('script');
       sp.src='/assets/data/video-pdfs.js';sp.onload=done;sp.onerror=done;document.head.appendChild(sp);});
     return slotsPromise;}
