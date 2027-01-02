@@ -10,6 +10,9 @@ let VIDEOS=[];
   const VIEWS={"qbqPbrIcKRw": 8447, "06_r81ohILY": 6847, "ifXzzGGgUOI": 6645, "Ibd9ITw0bDo": 5737, "hjrVQoO8P3M": 5217, "QCfiyE-12vI": 4987, "4GQ2TPzi59A": 4778, "89mjz94jKYY": 4513, "BTW3BrywiMc": 3847, "2rGOGGVH02w": 3662, "-JtbFiJLIJI": 3321, "SOEOoo3WvzM": 3211, "hEVbXscra3U": 3196, "SohmpIauzfI": 2995, "KIuuTlsLqMM": 2903, "_SUiUq2ndE4": 2794, "90eUHJxZ-Zo": 2680, "19QkUs6hdes": 2610, "QjnfafNJHQE": 2579, "dWZx_1DHzEo": 2568, "6IcjHrogISU": 2541, "P6HfOg5t7Gw": 2537, "K3iiR_pPMjo": 2341, "mOGr-qG7zQw": 2314, "1REFQLShfRA": 2310, "x765k2cZmSE": 2307, "vkEaXyY0mXY": 2302, "gS8ILVO47rc": 2274, "1wWYOGGfllY": 2229, "dScFuS9KysM": 2221, "kDvs0IoiKmE": 2143, "iOA8Y6VE4g4": 2117, "VdtSxaRsi8U": 2055, "s2qlRU6JstA": 2040, "HqOeIxV2-to": 2003, "MUmFzEFFY8g": 2001, "FTa4n7JyXUY": 1901, "7LxXnVQL8pM": 1835, "ic6ypurUfPU": 1800, "X4of82mbwAY": 1768, "VpFLx0Q6ico": 1712, "umO8fXlAi6I": 1694, "4loBYBsQhIM": 1641, "aKZKPRqKSzc": 1640, "ICyHyJXSnXw": 1630, "fvh8Ma0qeAk": 1627, "PFp__X9Vf5A": 1614, "mAe9nhyozLU": 1592, "BxSVg_gX1Qs": 1553, "OHinOTGgO3I": 1533};
   function renderVideos(){
     const q=vq.value.trim();
+    /* Bilal 2027-01-02: skeleton rows until the lazy video data lands */
+    if(!VIDEOS.length){vc.textContent='بنحمّل الفيديوهات…';
+      vl.innerHTML='<div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div>'.repeat(6);return;}
     const byViews=(a,b)=>(VIEWS[b.v]||0)-(VIEWS[a.v]||0);
     const res=(q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.filter(v=>VIEWS[v.v])).sort(byViews);
     vc.textContent=q?('لقينا '+res.length+' فيديو، مرتبين بالأشهر'):'أشهر الفيديوهات على يوتيوب — اكتب عشان تدور في الكل';

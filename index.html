@@ -28,7 +28,7 @@
 <script src="/assets/router.js"></script>
 <link rel="preload" href="/assets/cairo.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{background:#082078}body{margin:0;background:#fff;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}.hero{background:linear-gradient(180deg,#082078,#0945C7);min-height:465px}@media(min-width:861px){.hero{min-height:560px}}</style>
-<link rel="stylesheet" href="/assets/site.css?v=20270102j">
+<link rel="stylesheet" href="/assets/site.css?v=20270102k">
 
 
 
@@ -80,7 +80,7 @@
 
 <main id="subjects">
   <div class="active-filters" id="activeFilters" aria-live="polite"></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" aria-busy="true"><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></div></div>
   <div class="empty" id="empty">
     <div class="big">مش لاقيين المادة دي</div>
     <p>جرّب اسم المادة أو كودها أو اسم الدكتور، أو اعرض كل المواد.</p>
@@ -96,12 +96,12 @@
   <h2>الفيديوهات</h2>
   <div class="vid-search"><input id="vq" type="search" placeholder="دوّر بعنوان الفيديو أو المادة أو موضوع مشروح…" autocomplete="off" aria-label="بحث في الفيديوهات"></div>
   <p class="vid-count" id="vidCount"></p>
-  <div class="vid-list" id="vidList"></div>
+  <div class="vid-list" id="vidList" aria-busy="true"><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div><div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div></div>
 </section>
 
 <section class="doctors-sec" id="doctors">
   <h2>الدكاترة والمعيدون</h2>
-  <div class="doc-grid" id="docGrid"></div>
+  <div class="doc-grid" id="docGrid" aria-busy="true"><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div><div class="skl-doc" aria-hidden="true"><span class="skl skl-ava"></span><span class="skl-lines"><span class="skl skl-line w60"></span><span class="skl skl-line w40"></span></span><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span></div></div>
 </section>
 
 
@@ -112,7 +112,7 @@
     <input id="matQ" type="search" placeholder="دوّر في الماتيريال بالمادة أو الكود…" aria-label="بحث في الماتيريال">
   </div>
   <p class="vid-count" id="matCount"></p>
-    <div class="mat-grid" id="matGrid"></div>
+    <div class="mat-grid" id="matGrid" aria-busy="true"><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div><div class="skl-row" aria-hidden="true"><span class="skl skl-line w55"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span><span class="skl skl-chip"></span></div></div>
 </section>
 <section class="contact-sec" id="contact">
   <h2>تواصل معانا أو اقترح إضافة</h2>
@@ -177,7 +177,7 @@
   <button type="button" data-nav="contact">تواصل</button>
 </nav>
 
-<script src="/assets/app-05.js?v=20270102i"></script>
+<script src="/assets/app-05.js?v=20270102k"></script>
 
 
 
@@ -195,14 +195,14 @@
 
 
 <section class="transcript-page" id="transcriptPage" hidden></section>
-<script src="/assets/app-07.js"></script>
+<script src="/assets/app-07.js?v=20270102k"></script>
 
 <script src="/assets/data/doctor-profiles.js"></script>
 <script src="/assets/data/material.js?v=20270102i"></script>
 <script src="/assets/app-08.js?v=20270102i"></script>
 
 <script src="/assets/app-09.js"></script>
-<script src="/assets/app-10.js?v=20270102i"></script>
-<script src="/assets/app-11.js"></script>
+<script src="/assets/app-10.js?v=20270102k"></script>
+<script src="/assets/app-11.js?v=20270102k"></script>
 </body>
 </html>

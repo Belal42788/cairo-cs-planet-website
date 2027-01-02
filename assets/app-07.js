@@ -45,7 +45,7 @@
     const meta=(typeof VIDEOS!=='undefined')?VIDEOS.find(v=>v.v===vid):null;
     document.body.classList.add('transcript-open');
     page.hidden=false;
-    page.innerHTML='<h2 class="tp-title">نص الفيديو</h2><p class="tp-meta">'+esc(meta?meta.t:vid)+'</p><div class="tp-note">بنحمّل النص…</div>';
+    page.innerHTML='<h2 class="tp-title">نص الفيديو</h2><p class="tp-meta">'+esc(meta?meta.t:vid)+'</p><div class="tp-note">بنحمّل النص…</div><div class="skl-text" aria-hidden="true"><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div>';
     scrollTo({top:0,left:0,behavior:'instant'});
     document.title='نص الفيديو — Cairo CS Planet';
     if(NO_TR[vid]){

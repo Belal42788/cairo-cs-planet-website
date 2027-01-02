@@ -1244,3 +1244,31 @@ body.subject-open .quick-links,body.doctor-open .quick-links,body.video-open .qu
 .doc-card{cursor:pointer}
 .doc-card .doc-subjects{border-top:1px solid #E3EBFB;padding-top:12px;align-self:stretch}
 .doc-card-foot{border-top:1px solid #E3EBFB;padding-top:12px;align-self:stretch}
+
+/* Bilal 2027-01-02: skeleton loading everywhere content loads —
+   playlists, videos, doctors, material, search, transcript, and
+   lazy images show a shimmer placeholder until they arrive. */
+.skl{display:block;border-radius:10px;background:linear-gradient(100deg,#e3ebfb 40%,#f4f8ff 50%,#e3ebfb 60%);background-size:200% 100%;animation:skl-shimmer 1.3s ease-in-out infinite}
+@keyframes skl-shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.skl-card{background:#fff;border:1px solid #dbe4ff;border-radius:16px;padding:0 0 16px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.skl-cover{aspect-ratio:16/9;border-radius:0}
+.skl-line{height:15px;margin-inline:14px}
+.skl-line.w85{width:85%}.skl-line.w70{width:70%}.skl-line.w60{width:60%}.skl-line.w55{width:55%}.skl-line.w45{width:45%}.skl-line.w40{width:40%}
+.skl-doc{background:#fff;border:1px solid #dbe4ff;border-top:5px solid #0945C7;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:210px}
+.skl-doc .skl-line{margin-inline:0}
+.skl-ava{width:84px;height:84px;border-radius:50%}
+.skl-lines{display:flex;flex-direction:column;gap:10px}
+.skl-row{display:flex;align-items:center;gap:10px;min-height:52px;background:#fff;border:1px solid #dbe4ff;border-radius:14px;padding:10px 14px}
+.skl-row .skl-line{margin-inline:0;flex:1}
+.skl-chip{width:44px;height:44px;border-radius:50%;flex:0 0 44px}
+.skl-search{display:grid;gap:10px}
+.skl-srow{display:flex;align-items:center;gap:14px;padding:8px;border:1.5px solid #dbe4fb;border-radius:16px;background:#fff}
+.skl-srow .skl-cover{width:148px;flex:0 0 148px;border-radius:10px}
+.skl-srow .skl-lines{flex:1}
+.skl-srow .skl-line{margin-inline:0}
+@media(max-width:420px){.skl-srow .skl-cover{width:118px;flex-basis:118px}}
+.skl-text{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.skl-text .skl-line{margin-inline:0}
+/* lazy images: shimmer behind the image until it loads */
+.card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{background:linear-gradient(100deg,#e3ebfb 40%,#f4f8ff 50%,#e3ebfb 60%);background-size:200% 100%;animation:skl-shimmer 1.3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.skl,.card .cover img,.vid-row img,.sr-prow img,.sr-doc img,.sp-cover,.vp-thumb,img.doc-ava{animation:none}}

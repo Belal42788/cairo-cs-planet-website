@@ -51,6 +51,11 @@
         requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));});}
       return;}
     if(!document.body.classList.contains('searching'))preSearch={y:scrollY};
+    /* Bilal 2027-01-02: skeleton results while the video data loads */
+    if(window.ensureVideos&&!(window.VIDEOS&&VIDEOS.length)){
+      results.innerHTML='<h2 class="sr-title">نتائج البحث عن \u00ab'+escH(val)+'\u00bb</h2><div class="skl-search" aria-hidden="true">'+
+      '<div class="skl-srow"><span class="skl skl-cover"></span><span class="skl-lines"><span class="skl skl-line w70"></span><span class="skl skl-line w45"></span></span></div>'.repeat(4)+'</div>';
+      results.hidden=false;document.body.classList.add('searching');}
     if(window.ensureVideos)await ensureVideos();
     if(my!==seq)return;
     const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+aliasOf(d.code)+' '+(d.doctors||[]).join(' ')));
@@ -74,20 +79,21 @@
     group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
       h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/contact">اقترح إضافتها</a>.</p><p class="sr-empty-actions"><button type="button" class="sr-show-all">اعرض كل المواد</button></p>';
-    h+='<div class="sr-group" id="srTranscript" hidden><h3>اتقال في فيديو</h3></div>';
+    h+='<div class="sr-group" id="srTranscript" '+(val.length>=3&&window.__transcriptSearch?'':'hidden')+'><h3>اتقال في فيديو</h3><div class="skl-search" aria-hidden="true">'+
+      '<div class="skl-srow"><span class="skl skl-cover"></span><span class="skl-lines"><span class="skl skl-line w70"></span><span class="skl skl-line w85"></span></span></div>'.repeat(2)+'</div></div>';
     const entering=!document.body.classList.contains('searching');
     results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');
     if(entering)requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,results.offsetTop-140)));
     if(val.length>=3&&window.__transcriptSearch){
       const res=await window.__transcriptSearch(val,4);
-      if(my!==seq||q.value.trim()!==val||!res.length)return;
+      if(my!==seq||q.value.trim()!==val)return; if(!res.length){const g0=$('#srTranscript');if(g0)g0.hidden=true;return;}
       const g=$('#srTranscript');if(!g)return;
       /* same row shape as playlists/videos, plus the spoken words as a
          quote under the title with the searched word highlighted;
          skip videos already shown in the videos group above */
       const seen=new Set(shownVids.map(v=>v.v));
       const hits=res.filter(r=>!seen.has(r.vid));
-      if(!hits.length)return;
+      if(!hits.length){g.hidden=true;return;}
       const hi=s=>{let out=escH(s);val.split(/\s+/).filter(w=>w.length>=2).forEach(w=>{
         out=out.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');});return out;};
       g.innerHTML='<h3>اتقال في فيديو</h3><div class="sr-plist">'+hits.map(r=>{
