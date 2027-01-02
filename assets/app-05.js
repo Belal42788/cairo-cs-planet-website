@@ -84,7 +84,7 @@ let VIDEOS=[];
     if(tab===currentTab)return; /* Bilal: stay where you are */
     history.pushState(null,'','#tab-'+tab);routeDoctor();
   }));
-  const initTab=(location.hash.match(/^#tab-(subjects|videos|doctors|material|contact)$/)||location.hash.match(/^#(videos|doctors|material|contact)$/)||[])[1];
+  const initTab=(location.hash.match(/^#tab-(subjects|playlists|videos|doctors|material|contact)$/)||location.hash.match(/^#(playlists|videos|doctors|material|contact)$/)||[])[1];
   if(initTab&&initTab!=='subjects'){requestAnimationFrame(()=>setTab(initTab,null));
     addEventListener('load',()=>setTab(initTab,'start'),{once:true});}
   else{document.body.classList.add('tabbed');document.body.dataset.tab='subjects';markActive();}

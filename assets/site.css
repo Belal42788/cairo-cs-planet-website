@@ -1909,3 +1909,23 @@ body.doctor-open footer.foot-strip{margin-top:16px!important}
 /* Bilal 2027-01-02: the YouTube capsule is plain white like the rest. */
 .quick-links a.yt-cta{background:#fff;border-color:#dbe4fb;color:#082078}
 .quick-links a.yt-cta span{color:#082078}
+
+/* Bilal 2027-01-02: filter lists sit side by side, not each on its
+   own row — three to a row on the phone, one row on desktop. */
+.search-dock .filters{flex-direction:row;flex-wrap:wrap}
+@media(max-width:860px){
+ .search-dock .filters .fwrap{flex:1 1 30%;width:auto;min-width:0}
+ .search-dock .filters select{width:100%;min-width:0;padding:0 8px 0 26px;font-size:13px}
+}
+
+/* Bilal 2027-01-02: playlists page exists again, but subjects stay
+   the first/home page. */
+body.tabbed:not([data-tab="playlists"]) .playlists-sec{display:none!important}
+body.tabbed[data-tab="playlists"] main#subjects,
+body.tabbed[data-tab="playlists"] .videos-sec,
+body.tabbed[data-tab="playlists"] .doctors-sec,
+body.tabbed[data-tab="playlists"] .mat-sec,
+body.tabbed[data-tab="playlists"] .contact-sec{display:none!important}
+body.tabbed:not([data-tab="subjects"]) .playlists-sec{padding-top:18px}
+.bottom-nav button{flex:1 1 0;min-width:0}
+@media(max-width:860px){.bottom-nav button{font-size:12.5px;padding-inline:2px}}

@@ -39,8 +39,10 @@
   const main=document.getElementById('subjects');
   const desktop=matchMedia('(min-width:861px)');
   function placePanel(){
-    const inline=desktop.matches&&main&&panel
-      &&(!document.body.dataset.tab||document.body.dataset.tab==='subjects')
+    const tab=document.body.dataset.tab;
+    const host=tab==='playlists'?document.getElementById('playlists'):main;
+    const inline=desktop.matches&&host&&panel
+      &&(!tab||tab==='subjects'||tab==='playlists')
       &&!document.body.classList.contains('searching')
       &&!document.body.classList.contains('subject-open')
       &&!document.body.classList.contains('doctor-open')
@@ -50,8 +52,8 @@
     if(inline){
       setOpen(false);
       panel.classList.add('filters-inline');
-      if(panel.parentElement!==main)
-        main.insertBefore(panel,document.getElementById('activeFilters'));
+      if(panel.parentElement!==host)
+        host.insertBefore(panel,host.firstElementChild.nextSibling);
     }else if(panel&&panel.parentElement!==bar){
       panel.classList.remove('filters-inline');
       bar.appendChild(panel);

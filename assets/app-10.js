@@ -144,8 +144,8 @@
   $$('.filters select').forEach(s=>{const l=s.closest('label');const t=l&&l.querySelector('.sr-only');if(t)s.setAttribute('aria-label','فلتر '+t.textContent);});
 
   /* --- bottom nav: equal links with icons, active tap keeps place --- */
-  const TAB={subjects:['/subjects','المواد','المواد'],doctors:['/doctors','الدكاترة','الدكاترة والمعيدون'],videos:['/videos','الفيديوهات','الفيديوهات'],material:['/material','الماتيريال','الماتيريال'],contact:['/contact','تواصل','تواصل معانا وانضم إلينا']};
-  const ICON={subjects:'M4 6h16M4 12h16M4 18h10',doctors:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-4 4-6 7-6s6 2 7 6',videos:'M5 5h14v14H5zM10 9l5 3-5 3z',material:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',contact:'M4 6h16v12H4zM4 7l8 6 8-6'};
+  const TAB={subjects:['/subjects','المواد','المواد'],playlists:['/playlists','القوائم','قوائم الفيديوهات'],doctors:['/doctors','الدكاترة','الدكاترة والمعيدون'],videos:['/videos','الفيديوهات','الفيديوهات'],material:['/material','الماتيريال','الماتيريال'],contact:['/contact','تواصل','تواصل معانا وانضم إلينا']};
+  const ICON={subjects:'M4 6h16M4 12h16M4 18h10',playlists:'M4 6h16M4 12h16M4 18h16M8 3v18',doctors:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-4 4-6 7-6s6 2 7 6',videos:'M5 5h14v14H5zM10 9l5 3-5 3z',material:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',contact:'M4 6h16v12H4zM4 7l8 6 8-6'};
   /* Bilal 2027-01-02: tapping a bottom tab while searching leaves the
      search behind — query cleared, results gone — and lands on that tab
      at the place it remembers. Same tab: back to where you were. */
