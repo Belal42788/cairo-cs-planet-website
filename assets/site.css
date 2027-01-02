@@ -1620,3 +1620,32 @@ body.doctor-open .search-bar,body.transcript-open .search-bar{
 .vp-sec-doc{background:transparent;border:0;box-shadow:none;padding:0}
 .vp-sec-doc .doc-card{border:1.5px solid #B9CCF5;border-radius:18px;
  padding:18px;box-shadow:0 8px 22px rgba(8,32,120,.10);background:#fff}
+
+/* Full visual audit 2027-01-02 (Bilal: inspect the whole site myself
+   instead of him sending piece by piece). Problems found by looking at
+   every section/detail page on phone + desktop, fixed here:
+   1. transcript page sat AFTER the footer in the DOM, so quick links
+      and the footer rendered above the transcript text.
+   2. doctor card inside a playlist page stretched to the tall info
+      column (383px minimum + fixed chips area) leaving a big void.
+   3. external-doctor badge clipped on the phone (long university).
+   4. subject code chip hidden on the phone in material rows, leaving
+      an empty middle; desktop shows it.
+   5. mixed Arabic/English topic lines rendered garbled
+      («Timeg Dateg Numberg») without bidi isolation.
+   6. subject chips could be squeezed/clipped horizontally.
+   7. doctor cards carried ~35px of dead height. */
+body.transcript-open .quick-links{display:none!important}
+.sp-info .doc-card{min-height:0!important;height:auto!important;max-width:520px}
+.sp-info .doc-card .doc-chips{height:auto;min-height:0}
+.doc-card .ext-badge{display:block;white-space:normal;text-align:center;line-height:1.6;max-width:100%;box-sizing:border-box}
+.doc-ext-row{align-self:stretch}
+@media(max-width:640px){
+ .mat-code{display:inline-flex!important;font-size:12px;padding:3px 9px}
+ .to-top{width:46px!important;height:46px!important;left:12px!important;bottom:calc(96px + env(safe-area-inset-bottom))!important}
+}
+.vp-heads li,.taught li,.vp-desc{unicode-bidi:plaintext}
+.doc-card .doc-chip{flex:0 0 auto}
+.doc-card{min-height:383px!important}
+.vp-sec-doc .doc-card,.sp-info .doc-card{min-height:0!important}
+.sp-info .doc-card>div,.vp-sec-doc .doc-card>div{flex:none}

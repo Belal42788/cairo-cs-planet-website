@@ -46,6 +46,15 @@
     document.body.classList.add('transcript-open');
     page.hidden=false;
     page.innerHTML='<h2 class="tp-title">نص الفيديو</h2><p class="tp-meta">'+esc(meta?meta.t:vid)+'</p><div class="tp-note">بنحمّل النص…</div><div class="skl-text" aria-hidden="true"><span class="skl skl-line w85"></span><span class="skl skl-line w70"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div>';
+    /* Direct transcript link: video data loads lazily, so the title
+       fell back to the raw video id. Fill the real title once the
+       data arrives (full visual audit 2027-01-02). */
+    if(!meta)(async()=>{for(let i=0;i<50&&typeof ensureVideos!=='function';i++)await new Promise(r=>setTimeout(r,100));
+      if(typeof ensureVideos==='function')await ensureVideos();})().then(()=>{
+      const m2=(typeof VIDEOS!=='undefined')?VIDEOS.find(v=>v.v===vid):null;
+      const el=page.querySelector('.tp-meta');
+      if(m2&&el&&!page.hidden)el.textContent=m2.t;
+    });
     scrollTo({top:0,left:0,behavior:'instant'});
     document.title='نص الفيديو — Cairo CS Planet';
     if(NO_TR[vid]){
