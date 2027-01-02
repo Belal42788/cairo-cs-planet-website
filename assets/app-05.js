@@ -2,8 +2,8 @@
 /* Bilal 2026-12-31: videos section + bottom nav + global search */
 let VIDEOS=[];
 (function(){
-  const norm=s=>(s||'').toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const match=(q,text)=>{const n=norm(text);return norm(q).split(' ').filter(Boolean).every(w=>n.includes(w));};
+  const norm=s=>(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/س(?=\d)/g,'cs').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').map(w=>w.replace(/^(?:وال|بال|ال)(?=[\u0621-\u064A]{3,})/,'')).join(' ');
+  const match=(q,text)=>{const words=norm(q).split(' ').filter(Boolean);if(!words.length)return false;const n=norm(text);return words.every(w=>n.includes(w));};
   const esc2=esc; /* one escaping helper for the whole site */
   // videos section
   const vq=document.getElementById('vq'),vl=document.getElementById('vidList'),vc=document.getElementById('vidCount');

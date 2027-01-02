@@ -2,8 +2,8 @@
    replacing content below, bottom-nav links, titles, image alts/thumbs. */
 (function(){
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-  const norm=s=>(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const match=(q,t)=>{const n=norm(t);return norm(q).split(' ').filter(Boolean).every(w=>n.includes(w));};
+  const norm=s=>(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/س(?=\d)/g,'cs').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').map(w=>w.replace(/^(?:وال|بال|ال)(?=[\u0621-\u064A]{3,})/,'')).join(' ');
+  const match=(q,t)=>{const words=norm(q).split(' ').filter(Boolean);if(!words.length)return false;const n=norm(t);return words.every(w=>n.includes(w));};
 
   /* Arabic subject aliases (2027-01-01): students search «شبكات» not
      "NETWORK". Keyed by course code; CS and س spellings both covered. */
@@ -45,6 +45,7 @@
   async function runSearch(){
     const val=q.value.trim(), my=++seq;
     clearBtn.hidden=!val;
+    if(val.length===1){results.innerHTML='<p class="sr-empty">اكتب حرف كمان عشان ندوّر…</p>';results.hidden=false;document.body.classList.add('searching');return;}
     if(val.length<2){const was=document.body.classList.contains('searching');
       results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');
       if(was&&preSearch){const y=preSearch.y;preSearch=null;
@@ -71,7 +72,7 @@
     const srGrid=(cls,items)=>items?'<div class="sr-grid '+cls+'">'+items+'</div>':'';
     group('الدكاترة',docs.slice(0,8).map(([k,e])=>'<a class="sr-doc" href="#doctor='+encodeURIComponent(k)+'"><img src="'+escH(docPhoto(e.name))+'" alt="" loading="lazy" width="320" height="320"><span>'+escH(typeof titleName==='function'?titleName(e.name):e.name)+'</span></a>').join(''));
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
-    group('قوائم الفيديوهات',allPls.length?'<div class="sr-plist">'+allPls.slice(0,12).map(d=>'<a class="sr-prow" href="#subject='+encodeURIComponent(d.pid)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"><span class="sr-pt"><b>'+escH(d.playlist)+'</b><small>'+escH(d.subject)+(d.code?' · '+escH(d.code):'')+'</small></span></a>').join('')+'</div>':'');
+    group('قوائم الفيديوهات',allPls.length?'<div class="sr-plist">'+allPls.slice(0,12).map(d=>'<a class="sr-prow" href="#subject='+encodeURIComponent(d.pid)+'"><img src="'+escH(coverSm(d.img))+'" srcset="'+escH(coverSrcset(d.img))+'" sizes="148px" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="sr-pt"><b>'+escH(d.playlist)+'</b><small>'+escH(d.subject)+(d.code?' · '+escH(d.code):'')+'</small></span></a>').join('')+'</div>':'');
     /* Bilal 2027-01-02: videos in search look exactly like playlists —
        one row each: thumbnail, title, subject under it. */
     const shownVids=vids.slice(0,12);

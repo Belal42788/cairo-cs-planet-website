@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate sitemap.xml from the site's own data (playlists + videos).
+"""Regenerate sitemap.xml from the site's own data (playlists + videos + doctors).
 Run after playlists-live.json / videos-data.js change:
     python3 generate_sitemap.py
 """
 import json
 import re
+from urllib.parse import quote
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -18,6 +19,18 @@ m = re.search(r"const DATA=(\[.*?\]);\n", app01, re.S)
 for d in json.loads(m.group(1)):
     if d.get("pid"):
         urls.append("/playlist/" + d["pid"])
+
+# doctor pages: every DOCMAP key = doctors named in DATA + CONTACTS keys
+doctor_keys = []
+for d in json.loads(m.group(1)):
+    for n in d.get("doctors") or []:
+        k = re.sub(r"^د\.\s*", "", n).replace(" وآخرين", "").strip()
+        if k and k != "عملي":
+            doctor_keys.append(k)
+cm = re.search(r"const CONTACTS=(\{.*?\});\n", app01, re.S)
+doctor_keys += list(json.loads(cm.group(1)).keys())
+for k in doctor_keys:
+    urls.append("/doctor/" + quote(k))
 
 videos = (ROOT / "videos-data.js").read_text(encoding="utf-8")
 m = re.search(r"window\.VIDEOS=(\[.*?\]);\s*window\.VIDEO_DESC=", videos, re.S)
