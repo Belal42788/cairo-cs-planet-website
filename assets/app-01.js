@@ -13,9 +13,14 @@ const dispName=n=>{const m=(n||'').trim().match(/^(د\.\s*)?(.*)$/);const rest=(
 /* Bilal 2026-12-31: always «د. كذا» in full, never «د.»; and people who
    are not doctors (students, TAs, staff) get no title at all. Doctor status
    comes from the data itself: a «د.» prefix, or the DOCMAP entry built from it. */
+const EXTRA_DOCTORS=new Set(['عمر مراد','سهر هاني']);
+const isDocName=n=>{const raw=(n||'').trim();if(/^د\./.test(raw)||/^دكتور/.test(raw))return true;
+  if(EXTRA_DOCTORS.has(docKey(raw)))return true;
+  const entry=(typeof DOCMAP!=='undefined')&&DOCMAP.get(docKey(raw));
+  return !!(entry&&entry.lists.some(d=>(d.doctors||[]).some(x=>/^د\./.test(x)&&docKey(x)===docKey(raw))));};
 const titleName=n=>{const raw=(n||'').trim();const b=dispName(raw).replace(/^(دكتورة|دكتور|د\.)\s*/,'');if(!b)return b;
   const entry=(typeof DOCMAP!=='undefined')&&DOCMAP.get(docKey(raw));
-  const isDoc=/^د\./.test(raw)||/^دكتور/.test(raw)||!!(entry&&/^د\./.test(entry.name));
+  const isDoc=isDocName(raw);
   if(!isDoc)return b;
   const fem=(typeof WOMEN_NAMES!=='undefined')&&WOMEN_NAMES.some(w=>b.includes(w));
   return (fem?'د. ':'د. ')+b;};
@@ -122,12 +127,14 @@ function renderDoctors(){
   const arr=[...DOCMAP.entries()].map(([k,e])=>({k,...e}))
     .sort((a,b)=>b.lists.length-a.lists.length||dispName(a.name).localeCompare(dispName(b.name),'ar'));
   document.getElementById('docGrid').innerHTML=arr.map(e=>
-    `<article class="doc-card${EXTERNAL_DOCTORS[e.k]?' ext':''}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
+    `<article class="doc-card${EXTERNAL_DOCTORS[e.k]?' ext':''}" data-href="#doctor=${encodeURIComponent(e.k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
     `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(e.k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
     `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(e.k)}">${esc(titleName(e.name))}</a></h3>${externalBadge(e.k)}`+
     `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
     (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
-    `<div class="doc-card-foot">${contactLinks(e.k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(e.k)}">${'صفحة الدكتور وقوائمه'}</a></div></article>`).join('');
+    `<div class="doc-card-foot">${contactLinks(e.k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(e.k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`).join('');
+  const dg=document.getElementById('docGrid');
+  dg.onclick=ev=>{if(ev.target.closest('a,button'))return;const c=ev.target.closest('.doc-card');if(c&&c.dataset.href)location.hash=c.dataset.href;};
   if(!window.__docRouted){window.__docRouted=1;requestAnimationFrame(routeDoctor);}
 }
 renderDoctors();
