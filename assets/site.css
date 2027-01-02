@@ -1072,3 +1072,42 @@ footer{padding-bottom:40px}
 .doc-card>.doc-card-head{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;align-self:stretch}
 .doc-card>.doc-card-foot{display:flex!important;flex-direction:row!important}
 .mat-grid>.mat-year-block,.mat-grid>.mat-back{background:none;border:0;box-shadow:none;padding:0}
+
+/* Bilal 2027-01-02 round: external cards, material years, contact tab, footer logos */
+.doc-card.ext{border-top-color:#BEF23C!important}
+.ext-badge{display:inline-block;background:#eef3ff;color:#082078;border:1.5px solid #0945C7;font-weight:800;border-radius:999px;padding:3px 12px;font-size:13px;margin:6px 0 2px;line-height:1.5}
+.contact-icons a{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.contact-icons img.contact-logo{background:transparent!important;border:0!important;border-radius:0!important;width:auto!important;height:30px!important;max-width:44px;object-fit:contain}
+.contact-icons.big img.contact-logo{height:38px!important;max-width:54px}
+.quick-links{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.quick-links{grid-template-columns:1fr 1fr 1fr}.quick-links a{padding:12px 6px}.quick-links b{font-size:13.5px}.quick-links span{font-size:12px}}
+.mat-general{margin:6px 0 20px}
+.mat-general h3{color:#082078;font-size:18px;margin:0 0 10px}
+.mat-general-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:861px){.mat-general-grid{grid-template-columns:repeat(3,1fr)}}
+.mat-general-grid a{display:flex;flex-direction:column;gap:2px;justify-content:center;min-height:56px;padding:10px 14px;background:#fff;border:1.5px solid #dbe4ff;border-radius:16px;text-decoration:none;color:#082078}
+.mat-general-grid a b{font-size:15px}
+.mat-general-grid a span{font-size:13px;color:#0945C7;font-weight:700}
+.mat-years{display:flex!important;flex-direction:column;gap:12px}
+.mat-year-card{flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:16px!important;min-height:84px!important;padding:16px 20px!important;text-align:right;background:#fff!important;color:#082078!important;border:1.5px solid #dbe4ff!important;border-inline-start:6px solid #0945C7!important;box-shadow:0 6px 18px rgba(8,32,120,.08)!important;width:100%}
+.mat-year-num{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#082078;color:#BEF23C;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+.mat-year-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mat-year-main b{font-size:22px}
+.mat-year-main span{font-size:14px;color:#445;font-weight:700}
+.mat-year-arrow{font-size:24px;color:#0945C7;font-weight:900}
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:640px}
+.bottom-nav a{font-size:12.5px}
+body.tabbed[data-tab="subjects"] .contact-sec,body.tabbed[data-tab="subjects"] .join-sec,
+body.tabbed[data-tab="videos"] .contact-sec,body.tabbed[data-tab="videos"] .join-sec,
+body.tabbed[data-tab="doctors"] .contact-sec,body.tabbed[data-tab="doctors"] .join-sec,
+body.tabbed[data-tab="material"] .contact-sec,body.tabbed[data-tab="material"] .join-sec,
+body.tabbed[data-tab="contact"] main#subjects,body.tabbed[data-tab="contact"] .videos-sec,
+body.tabbed[data-tab="contact"] .doctors-sec,body.tabbed[data-tab="contact"] .mat-sec{display:none!important}
+.foot-logos{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:14px}
+.foot-logos a{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;background:transparent;border:0}
+.foot-logos img{height:34px;width:auto;max-width:52px;object-fit:contain;background:transparent}
+.foot-logos svg{height:34px;width:34px;fill:#2AABEE}
+footer .slog{margin-bottom:2px}
+.mat-year-main b{color:#082078}
+.mat-year-card .mat-year-main>span{color:#445}
+.mat-year-card .mat-year-arrow{color:#0945C7}

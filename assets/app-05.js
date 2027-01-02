@@ -54,7 +54,7 @@ let VIDEOS=[];
     if(tab===currentTab){tabScroll[tab]=sectionTop(tab);instantScroll(tabScroll[tab]);return;}
     history.pushState(null,'','#tab-'+tab);routeDoctor();
   }));
-  const initTab=(location.hash.match(/^#tab-(subjects|videos|doctors|material)$/)||location.hash.match(/^#(videos|doctors|material)$/)||[])[1];
+  const initTab=(location.hash.match(/^#tab-(subjects|videos|doctors|material|contact)$/)||location.hash.match(/^#(videos|doctors|material|contact)$/)||[])[1];
   if(initTab&&initTab!=='subjects'){requestAnimationFrame(()=>setTab(initTab,null));
     addEventListener('load',()=>setTab(initTab,sectionTop(initTab)),{once:true});}
   else{document.body.classList.add('tabbed');document.body.dataset.tab='subjects';markActive();}

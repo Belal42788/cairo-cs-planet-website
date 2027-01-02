@@ -14,8 +14,9 @@
     const names=['','أولى','تانية','تالتة','رابعة'];
     if(!val&&!y&&!openYear){
       cnt.textContent='اختار سنتك';
-      grid.innerHTML='<div class="mat-years">'+[1,2,3,4].map(yy=>{const n=MATERIAL.filter(s=>s.year===yy).length;
-        return '<button type="button" class="mat-year-card" data-year="'+yy+'"><b>سنة '+names[yy]+'</b><span>'+n+' مادة</span></button>';}).join('')+'</div>';
+      grid.innerHTML='<div class="mat-years">'+[1,2,3,4].map(yy=>{const ys=MATERIAL.filter(s=>s.year===yy);
+        const tgN=ys.reduce((a,s)=>a+(s.telegram||[]).length,0),drN=ys.filter(s=>s.drive_subject_folder).length;
+        return '<button type="button" class="mat-year-card" data-year="'+yy+'"><span class="mat-year-num">'+yy+'</span><span class="mat-year-main"><b>سنة '+names[yy]+'</b><span>'+ys.length+' مادة · تيليجرام '+tgN+' · درايف '+drN+'</span></span><span class="mat-year-arrow" aria-hidden="true">←</span></button>';}).join('')+'</div>';
       grid.querySelectorAll('.mat-year-card').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.year;renderMat();}));
       return;
     }
