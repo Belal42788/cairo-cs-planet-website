@@ -1,6 +1,7 @@
 # SPA routes only. Unknown paths fall through to 404.html (real 404),
 # instead of the old catch-all that returned the homepage with 200.
 /playlists / 200
+/subjects / 200
 /doctors / 200
 /videos / 200
 /material / 200

@@ -1900,3 +1900,12 @@ body.doctor-open footer.foot-strip{margin-top:16px!important}
  .search-dock .filters .fwrap{flex:1 1 30%;min-width:0}
  .search-dock .filters .fwrap .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+.subjects-group{grid-column:1/-1;margin:22px 0 2px;color:#082078;font-size:22px;font-weight:900;border-bottom:3px solid var(--lime,#BEF23C);padding-bottom:6px}
+.subject-meta{margin:0 14px 8px;color:#40507a;font-weight:700;font-size:13.5px}
+.subject-badges{display:flex;gap:6px;margin:0 14px 14px}
+.subject-badges span{background:#eef3ff;color:#082078;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800}
+.subject-cover-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:linear-gradient(135deg,#082078,#0945C7);color:#fff;font-weight:900;font-size:28px}
+
+/* Bilal 2027-01-02: the YouTube capsule is plain white like the rest. */
+.quick-links a.yt-cta{background:#fff;border-color:#dbe4fb;color:#082078}
+.quick-links a.yt-cta span{color:#082078}

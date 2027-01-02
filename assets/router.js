@@ -4,11 +4,11 @@
    to the internal hash the app already understands, and keeps the visible
    path canonical when the hash changes. Old hash links keep working. */
 (function () {
-  var TAB_PATH = { subjects: '/playlists', videos: '/videos', doctors: '/doctors', material: '/material', contact: '/contact' };
+  var TAB_PATH = { subjects: '/subjects', videos: '/videos', doctors: '/doctors', material: '/material', contact: '/contact' };
   function hashForPath(p) {
     var m;
     if (p === '/' || p === '/index.html') return '';
-    if (p === '/playlists') return '#tab-subjects';
+    if (p === '/playlists' || p === '/subjects') return '#tab-subjects';
     if (p === '/videos') return '#tab-videos';
     if (p === '/doctors') return '#tab-doctors';
     if (p === '/material') return '#tab-material';

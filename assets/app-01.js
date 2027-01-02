@@ -376,10 +376,45 @@ function apply(push=true){
     const hay=d.subject+' '+d.subject+' '+d.playlist+' '+d.code+' '+d.doctor+' '+(d.doctors||[]).join(' ')+' '+d.dept+' '+d.dept+' '+d.type;if(q&&!norm(hay).includes(q)&&!compact(hay).includes(qc))return false;
     return true;
   });
-  if(sort==='most')list.sort((a,b)=>(b.count||0)-(a.count||0));
-  else if(sort==='least')list.sort((a,b)=>(a.count||0)-(b.count||0));
-  else if(sort==='alpha')list.sort((a,b)=>String(a.playlist).localeCompare(String(b.playlist),'ar'));
-  grid.innerHTML=list.map(card).join('');
+  /* Bilal 2027-01-02: the main page is the SUBJECTS, not the playlists,
+     ordered and divided by year and term as in the faculty. Playlists
+     live inside each subject's page. */
+  const fState={dept,year,type,count,mat,doc,subject,term};
+  const subs=allSubjects().map((sub,idx)=>{
+    const pls=list.filter(d=>playlistInSubject(d,sub.key));
+    const allPls=DATA.filter(d=>playlistInSubject(d,sub.key));
+    return {...sub,idx,pls,allPls,total:allPls.reduce((a,d)=>a+(d.count||0),0),term:termOfCode(sub.code)};
+  }).filter(sub=>{
+    if(sub.pls.length)return true;
+    if(sub.allPls.length||!sub.material)return false;
+    if(type!=='الكل'||count!=='الكل'||doc!=='الكل')return false;
+    if(!materialMatchesFilter(sub.material,fState))return false;
+    const hay=sub.name+' '+sub.code+' '+sub.department;
+    return !q||norm(hay).includes(q)||compact(hay).includes(qc);
+  });
+  if(sort==='most')subs.sort((a,b)=>b.total-a.total);
+  else if(sort==='least')subs.sort((a,b)=>a.total-b.total);
+  else if(sort==='alpha')subs.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  else subs.sort((a,b)=>(a.year||9)-(b.year||9)||(a.term||9)-(b.term||9)||a.idx-b.idx);
+  const subjectCard=sub=>{
+    const first=sub.allPls[0];
+    const tg=sub.material&&(sub.material.telegram||[]).length||sub.allPls.some(playlistHasTelegram);
+    const dr=sub.material&&sub.material.drive_subject_folder;
+    return `<article class="card subject-card">
+    <a class="cover" href="#material-subject=${encodeURIComponent(sub.key)}" aria-label="${esc('صفحة مادة '+sub.name)}">${first?`<img src="${esc(coverSm(first.img))}" srcset="${esc(coverSrcset(first.img))}" sizes="(max-width:640px) 92vw, 460px" alt="${esc('غلاف '+sub.name)}" loading="lazy" decoding="async" width="1280" height="720">`:`<span class="subject-cover-empty">${esc(sub.code||sub.name)}</span>`}</a>
+    <h3 class="card-name"><a href="#material-subject=${encodeURIComponent(sub.key)}">${esc(sub.name)}${sub.code?' ('+esc(sub.code)+')':''}</a></h3>
+    <p class="subject-meta">${esc([sub.year?yearName(sub.year):'',sub.term?'ترم '+(sub.term===1?'أول':'تاني'):'',sub.allPls.length?sub.allPls.length+' قائمة فيديوهات':'لسه مفيش قوائم',sub.total?sub.total+' فيديو':''].filter(Boolean).join(' · '))}</p>
+    <div class="subject-badges">${dr?'<span>درايف</span>':''}${tg?'<span>تيليجرام</span>':''}</div></article>`;
+  };
+  let lastGroup='';
+  grid.innerHTML=subs.map(sub=>{
+    let head='';
+    if(sort==='الكل'){
+      const g=(sub.year?yearName(sub.year):'مواد إضافية')+(sub.term?' · ترم '+(sub.term===1?'أول':'تاني'):' · من غير ترم محدد');
+      if(g!==lastGroup){lastGroup=g;head=`<h2 class="subjects-group">${esc(g)}</h2>`;}
+    }
+    return head+subjectCard(sub);
+  }).join('');
   document.querySelectorAll('.doc-card').forEach(c=>{
     const e=DOCMAP.get(c.dataset.key);
     const okF=!filtersActive({dept,year,type,count,mat,doc,subject,term})||!!(e&&e.lists.some(d=>playlistMatchesFilter(d,{dept,year,type,count,mat,doc,subject,term})));
@@ -413,7 +448,7 @@ function apply(push=true){
     if(k==='term'||k==='all')selTerm.value='الكل';
     apply();
   }));
-  empty.style.display=list.length?'none':'block';
+  empty.style.display=subs.length?'none':'block';
   if(push){
     const p=new URLSearchParams();
     if(qInput.value.trim())p.set('q',qInput.value.trim());
