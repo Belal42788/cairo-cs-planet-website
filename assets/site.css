@@ -1011,3 +1011,25 @@ body{padding-top:84px}
 footer{padding-bottom:40px}
 }
 @media(min-width:861px){.site-logo{top:92px!important}.hero{padding-top:150px}}
+
+/* Bilal 2027-01-02: quick links strip below hero, material years, doctor card structure */
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:980px;margin:22px auto 6px;padding:0 16px}
+@media(min-width:861px){.quick-links{grid-template-columns:repeat(4,1fr)}}
+.quick-links a{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:14px 16px;border-radius:18px;background:#fff;border:1.5px solid #dbe4ff;color:#082078;text-decoration:none;box-shadow:0 6px 18px rgba(8,32,120,.08)}
+.quick-links a b{font-size:16px;font-weight:900}
+.quick-links a span{font-size:13px;color:#445;font-weight:600}
+.quick-links a:active{background:#BEF23C}
+.mat-years{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:861px){.mat-years{grid-template-columns:repeat(4,1fr)}}
+.mat-year-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;padding:26px 12px;border-radius:20px;border:1.5px solid #dbe4ff;background:linear-gradient(160deg,#082078,#0945C7);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(8,32,120,.18)}
+.mat-year-card b{font-size:24px;font-weight:900}
+.mat-year-card span{font-size:14px;color:#BEF23C;font-weight:800}
+.mat-back{min-height:44px;padding:8px 20px;border-radius:999px;border:1.5px solid #082078;background:#fff;color:#082078;font-weight:900;cursor:pointer;margin-bottom:8px}
+.doc-card{border-top:5px solid #0945C7!important;display:flex;flex-direction:column;gap:10px}
+.doc-card h3{font-size:20px;margin:0}
+.doc-subjects{border-top:1px solid #e3ebfb;padding-top:10px}
+.doc-subjects-label{display:block;font-size:13px;font-weight:900;color:#0945C7;margin-bottom:8px}
+.doc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.doc-chip{background:#EEF3FF;color:#082078;border:1px solid #dbe4ff;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700}
+.doc-lists{font-weight:800;color:#33477d}
+.doc-card>div>a:last-child{align-self:flex-start;background:#082078;color:#fff!important;padding:8px 20px;border-radius:999px;text-decoration:none}

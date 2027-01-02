@@ -126,8 +126,8 @@ function renderDoctors(){
   document.getElementById('docGrid').innerHTML=arr.map(e=>
     `<article class="doc-card" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(e.k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a><div>`+
     `<h3><a href="#doctor=${encodeURIComponent(e.k)}">${esc(titleName(e.name))}</a></h3>`+externalBadge(e.k)+
-    (e.subjects.size?`<p>${[...e.subjects].map(x=>esc(dispSubject(x))).join(' · ')}</p>`:'')+
-    `<p>${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p>`+
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
+    `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p>`+
     (contactLinks(e.k)||'<div class="contact-icons contact-empty" aria-hidden="true"></div>')+
     `<a href="#doctor=${encodeURIComponent(e.k)}">${'صفحة الدكتور وقوائمه'}</a></div></article>`).join('');
   if(!window.__docRouted){window.__docRouted=1;requestAnimationFrame(routeDoctor);}
