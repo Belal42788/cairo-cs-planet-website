@@ -101,10 +101,12 @@ let VIDEO_DESC={};
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
     const descHtml=descText?('<section class="vp-sec vp-sec-desc"><h3 class="vp-sec-h">وصف الفيديو</h3><div class="vp-desc"><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div></section>'):'';
     const ytUrl='https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'');
-    page.innerHTML=backBtn+'<a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="اضغط عشان تشوف الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""></a>'+
-      '<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'"><img class="vp-yt-logo" src="/icons/youtube.svg" alt="يوتيوب"><span>اضغط عشان تشوف الفيديو</span></a>'+
+    /* Bilal 2027-01-02: video page like the playlist page — image on the
+       right, video details on the left, everything else below. */
+    page.innerHTML=backBtn+'<div class="vp-top"><a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="اضغط عشان تشوف الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""></a>'+
       '<div class="vp-head"><h2 class="vp-title">'+esc(o.t)+'</h2>'+
-      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p></div>'+
+      '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
+      '<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'"><img class="vp-yt-logo" src="/icons/youtube.svg" alt="يوتيوب"><span>اضغط عشان تشوف الفيديو</span></a></div></div>'+
       '<div class="vp-sections">'+docCard+descHtml+
       (o.heads&&o.heads.length?'<section class="vp-sec vp-sec-taught"><h3 class="vp-sec-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div></section>':'')+
       '<section class="vp-sec vp-sec-files"><h3 class="vp-sec-h">ملف ونص الفيديو</h3><div class="vp-files">'+
