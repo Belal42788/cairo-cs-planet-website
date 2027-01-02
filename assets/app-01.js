@@ -106,7 +106,15 @@ function closeDoctor(){
 function routeDoctor(ev){
   /* router sync drops the hash for a clean path; a bare routeDoctor() call
      (e.g. after lazy data loads) must not close the open detail page */
-  const h=(ev&&ev.newURL)?new URL(ev.newURL).hash:(location.hash||(/^\/(doctor|playlist|video)\//.test(location.pathname)?currentHash:''));if(routeInit&&h===currentHash&&!(/^#video=/.test(h)&&document.getElementById('videoPage')&&document.getElementById('videoPage').hidden)&&!(/^#subject=/.test(h)&&document.getElementById('subjectPage')&&!document.getElementById('subjectPage').querySelector('.sp-videos')))return;let restore=null;
+  /* Back/forward land on clean paths with no hash (/doctor/<name>):
+     derive the internal hash from the path, or the router thinks it is
+     still on the current page and Back appears broken (Bilal 2027-01-02). */
+  const pathHash=pn=>{let m;if(m=pn.match(/^\/doctor\/(.+)$/))return '#doctor='+m[1];
+    if(m=pn.match(/^\/playlist\/(.+)$/))return '#subject='+m[1];
+    if(m=pn.match(/^\/video\/([\w-]+)\/transcript$/))return '#transcript='+m[1];
+    if(m=pn.match(/^\/video\/([\w-]+)$/))return '#video='+m[1];return '';};
+  const _u=(ev&&ev.newURL)?new URL(ev.newURL):location;
+  const h=_u.hash||pathHash(_u.pathname);if(routeInit&&h===currentHash&&!(/^#video=/.test(h)&&document.getElementById('videoPage')&&document.getElementById('videoPage').hidden)&&!(/^#subject=/.test(h)&&document.getElementById('subjectPage')&&!document.getElementById('subjectPage').querySelector('.sp-videos')))return;let restore=null;
   if(routeInit&&h!==currentHash){
     if(navStack.length&&navStack[navStack.length-1].hash===h)restore=navStack.pop().scroll;
     else navStack.push({hash:currentHash,scroll:scrollY});
@@ -161,13 +169,13 @@ function openSubject(pid){
   const d=DATA.find(x=>x.pid===pid);const page=document.getElementById('subjectPage');
   if(!d){closeSubject();return;}
   const same=DATA.filter(x=>x.subject===d.subject&&x.pid!==d.pid);
-  page.innerHTML=backBtn+`<img class="sp-cover" src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:900px) 92vw, 860px" alt="${'غلاف '+esc(d.subject)}" width="1280" height="720">
-    <h2 class="sp-title">${esc(dispSubject(d.subject))}</h2>
+  page.innerHTML=backBtn+`<div class="sp-head"><img class="sp-cover" src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:860px) 92vw, 520px" alt="${'غلاف '+esc(d.subject)}" width="1280" height="720">
+    <div class="sp-info"><h2 class="sp-title">${esc(dispSubject(d.subject))}</h2>
     <p class="sp-meta">${esc([d.code,yearName(d.year),d.type,d.count?d.count+' فيديو':''].filter(Boolean).join(' · '))}</p>
-    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3>`+(d.doctors||[]).map(n=>`<div class="sp-doc"><a class="sp-doc-main" href="#doctor=${encodeURIComponent(docKey(n))}">${docAva(n)}<span class="sp-doc-text"><span class="sp-doc-name">${esc(titleName(n))}</span></span></a>${contactLinks(docKey(n))||'<div class="contact-icons contact-empty" aria-hidden="true"></div>'}</div>`).join(''):''}
+    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3>`+(d.doctors||[]).map(n=>`<div class="sp-doc"><a class="sp-doc-main" href="#doctor=${encodeURIComponent(docKey(n))}">${docAva(n)}<span class="sp-doc-text"><span class="sp-doc-name">${esc(titleName(n))}</span></span></a>${contactLinks(docKey(n))||''}</div>`).join(''):''}
     <h3 class="sp-h">المادة والماتيريال</h3><div class="sp-actions">
     ${d.external?`<a class="sp-yt" target="_blank" rel="noopener" href="${esc(d.external)}">افتح قائمة الفيديوهات على Telegram</a>`:`<a class="sp-yt" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${encodeURIComponent(d.pid)}">افتح قائمة الفيديوهات</a>`}
-    ${tgLinks(d)}${driveLink(d)}</div>
+    ${tgLinks(d)}${driveLink(d)}</div></div></div>
     ${window.__playlistVideos?__playlistVideos(d.pid):''}
     ${same.length?`<h3 class="sp-h">قوائم تانية لنفس المادة</h3><div class="sp-list">${same.map(x=>`<a href="#subject=${encodeURIComponent(x.pid)}">${esc(x.playlist)}<small>${esc([x.code,x.type,x.count?x.count+' فيديو':''].filter(Boolean).join(' · '))}</small></a>`).join('')}</div>`:''}`;
   document.getElementById('doctorPage').hidden=true;

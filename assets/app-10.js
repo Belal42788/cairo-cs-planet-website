@@ -227,8 +227,9 @@
     if(sp&&!sp.hidden&&!sp.querySelector('.no-telegram')&&!/تيليجرام/.test(sp.textContent)){
       const d=document.createElement('p');d.className='no-telegram';
       d.textContent='لسه مفيش جروب تيليجرام معروف للمادة دي، لو تعرفه اقترحه من قسم التواصل.';
-      const anchor=sp.querySelector('.matlinks,.watch,a');
-      if(anchor)anchor.after(d);
+      /* after the material actions, never inside a doctor card */
+      const anchor=sp.querySelector('.sp-actions');
+      if(anchor)anchor.after(d);else sp.appendChild(d);
     }
   }).observe(document.body,{childList:true,subtree:true});
 })();

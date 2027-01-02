@@ -28,8 +28,13 @@ let VIDEO_DESC={};
   function ensureSlots(){if(slotsReady)return Promise.resolve();
     if(!slotsPromise)slotsPromise=new Promise(res=>{let left=3;const done=()=>{if(--left===0){buildSlots();res();}};
       /* wait briefly for the auto-sync data so new videos are included */
-      Promise.race([window.__liveReady||Promise.resolve(),
-        new Promise(r=>setTimeout(r,3500))]).then(done,done);
+      /* app-12 (auto-sync) loads after this file, so __liveReady may not
+         exist yet; wait for it or the list misses new videos and its
+         count disagrees with the page meta (30 vs 26, Bilal 2027-01-02) */
+      const waitLive=new Promise(res=>{const t0=Date.now();
+        (function chk(){if(window.__liveReady)window.__liveReady.then(res,res);
+          else if(Date.now()-t0>3500)res();else setTimeout(chk,80);})();});
+      Promise.race([waitLive,new Promise(r=>setTimeout(r,4000))]).then(done,done);
       const sc=document.createElement('script');
       sc.src='/assets/data/video-slots.js';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
       const sp=document.createElement('script');
@@ -38,9 +43,10 @@ let VIDEO_DESC={};
 
   const STOP=new Set(['lec','lecture','part','sec','section','chapter','ch','the','and','for','with','from','شرح','بالعربي']);
   function termsOf(heads){const seen=new Map();
-    (heads||[]).forEach(h=>{(String(h).match(/[A-Za-z][A-Za-z0-9+#.-]*(?: [A-Za-z][A-Za-z0-9+#.-]*){0,2}/g)||[]).forEach(t=>{
-      t=t.trim().replace(/[.-]+$/,'');const k=t.toLowerCase();
+    (heads||[]).forEach(h=>{(String(h).match(/[A-Za-z][A-Za-z0-9+#.'-]*(?: [A-Za-z][A-Za-z0-9+#.'-]*){0,2}/g)||[]).forEach(t=>{
+      t=t.trim().replace(/^[.'-]+|[.'-]+$/g,'').replace(/\s+/g,' ');const k=t.toLowerCase();
       if(t.length<3||STOP.has(k))return;
+      if(/^[a-z]/.test(t))return; /* fragments like «s Law» / «nRT», not terms */
       if(!seen.has(k))seen.set(k,{t,n:0});seen.get(k).n++;});});
     return [...seen.values()].sort((a,b)=>b.n-a.n).map(x=>x.t);}
   function chips(terms,limit){return '<div class="terms">'+terms.slice(0,limit).map(t=>'<span class="term" dir="ltr">'+esc(t)+'</span>').join('')+'</div>';}
@@ -59,6 +65,8 @@ let VIDEO_DESC={};
     const rest=b.previousElementSibling;if(!rest)return;const open=rest.classList.contains('peek');rest.classList.toggle('peek',!open);
     if(!b.dataset.label)b.dataset.label=b.textContent;
     b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sp-more-videos');if(!b)return;
+    const rest=b.previousElementSibling;if(rest)rest.hidden=false;b.remove();});
   window.__ensureSlots=ensureSlots;
   window.__playlistVideos=function(pid){
     if(pid==='walid-youssef-digital-logic'){
@@ -74,8 +82,12 @@ let VIDEO_DESC={};
     const allHeads=list.flatMap(o=>o.heads||[]);
     const plTerms=termsOf(allHeads);
     const taught=plTerms.length?('<h3 class="sp-h">اللي هتتعلمه في القائمة</h3><div class="taught">'+taughtBlock([],plTerms,'عرض كل اللي اتشرح في القائمة')+'</div>'):'';
+    const vidCard=o=>'<a class="sp-vid" href="#video='+o.v+'@'+encodeURIComponent(pid)+'"><img loading="lazy" decoding="async" width="480" height="270" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span>'+esc(o.t)+'</span></a>';
+    const first=list.slice(0,12),rest=list.slice(12);
     return taught+'<h3 class="sp-h">فيديوهات القائمة ('+list.length+')</h3><div class="sp-videos">'+
-      list.map(o=>'<a class="sp-vid" href="#video='+o.v+'@'+encodeURIComponent(pid)+'"><img loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span>'+esc(o.t)+'</span></a>').join('')+'</div>';
+      first.map(vidCard).join('')+'</div>'+
+      (rest.length?'<div class="sp-videos sp-videos-rest" hidden>'+rest.map(vidCard).join('')+'</div>'+
+        '<button type="button" class="sp-more-videos">عرض كل الفيديوهات ('+list.length+')</button>':'');
   };
   window.__openVideo=function(vid,pid){
     if(!slotsReady){ensureSlots().then(()=>window.__openVideo(vid,pid));return;}

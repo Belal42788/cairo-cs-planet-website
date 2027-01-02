@@ -102,9 +102,17 @@
         const groups=new Map();
         files.forEach(f=>{const g=f.path||'ملفات المادة';
           if(!groups.has(g))groups.set(g,[]);groups.get(g).push(f);});
+        /* drop the folder prefix every group repeats («Chemistry - Chem102 / »)
+           so each row names only what differs */
+        const gnames=[...groups.keys()];let prefix='';
+        if(gnames.length>1){const seg=gnames.map(g=>g.split(' / ')),first=seg[0];
+          for(let i=0;i<first.length-1;i++){
+            if(seg.every(x=>x[i]===first[i]))prefix=first.slice(0,i+1).join(' / ')+' / ';else break;}}
+        const gLabel=g=>{let x=prefix&&g.startsWith(prefix)?g.slice(prefix.length):g;
+          x=x.replace(/\s*\/\s*/g,' · ').trim();return x||'ملفات المادة';};
         h+='<h3 class="sp-h">ملفات المادة على Drive ('+files.length+')</h3>'+
           [...groups.entries()].map(([g,items])=>
-            '<details class="live-files"><summary>'+esc(g)+' ('+items.length+')</summary>'+
+            '<details class="live-files"><summary>'+esc(gLabel(g))+' ('+items.length+')</summary>'+
             '<div class="sp-list">'+items.map(f=>
               '<a target="_blank" rel="noopener" href="'+esc(f.url)+'">'+esc(f.name)+'</a>').join('')+
             '</div></details>').join('');
