@@ -12,7 +12,12 @@
   function markActive(){
     btn.classList.toggle('has-active',selects.some(s=>s.value!=='الكل'));
   }
-  btn.addEventListener('click',()=>setOpen(!bar.classList.contains('filters-open')));
+  btn.addEventListener('click',()=>{const open=!bar.classList.contains('filters-open');setOpen(open);
+    /* Bilal 2027-01-02: panel opened below the fold / under the bottom
+       nav looked like filters do nothing; bring it fully into view. */
+    if(open)requestAnimationFrame(()=>{const panel=document.getElementById('filtersPanel');
+      const r=panel.getBoundingClientRect();
+      if(r.bottom>innerHeight-8)scrollBy({top:r.bottom-innerHeight+16,behavior:'smooth'});});});
   document.addEventListener('click',e=>{
     if(bar.classList.contains('filters-open')&&!bar.contains(e.target))setOpen(false);
   });

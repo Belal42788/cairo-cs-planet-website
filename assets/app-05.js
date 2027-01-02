@@ -14,17 +14,34 @@ let VIDEOS=[];
     if(!VIDEOS.length){vc.textContent='بنحمّل الفيديوهات…';
       vl.innerHTML='<div class="skl-card" aria-hidden="true"><span class="skl skl-cover"></span><span class="skl skl-line w85"></span><span class="skl skl-line w55"></span></div>'.repeat(6);return;}
     const byViews=(a,b)=>(VIEWS[b.v]||0)-(VIEWS[a.v]||0);
-    const res=(q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.filter(v=>VIEWS[v.v])).sort(byViews);
-    vc.textContent=q?('لقينا '+res.length+' فيديو، مرتبين بالأشهر'):'أشهر الفيديوهات على يوتيوب — اكتب عشان تدور في الكل';
+    const f=window.__filterState?window.__filterState():null;
+    const fOn=!!(f&&window.__filtersActive(f));
+    const passF=v=>!fOn||window.__videoMatchesFilter(v,f);
+    const res=(q?VIDEOS.filter(v=>passF(v)&&match(q,v.t+' '+v.s+' '+v.k))
+      :fOn?VIDEOS.filter(passF):VIDEOS.filter(v=>VIEWS[v.v])).sort(byViews);
+    vc.textContent=q?('لقينا '+res.length+' فيديو، مرتبين بالأشهر')
+      :fOn?('لقينا '+res.length+' فيديو بالفلاتر دي، مرتبين بالأشهر')
+      :'أشهر الفيديوهات على يوتيوب — اكتب عشان تدور في الكل';
     const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+?)(?:\s+(?:Sec\.|Chapter|Ch\.|Part).*)?$/);if(m)return m[1].trim();
       const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
       return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
     const fmt=n=>n>=1000?((n/1000).toFixed(1).replace(/\.0$/,'')+' ألف مشاهدة'):(n+' مشاهدة');
+    /* Bilal 2027-01-02: the doctor under a video gets his card (photo +
+       name, opens his page) exactly like under a playlist. The card is
+       a link of its own, so the video link wraps cover+title only. */
+    const docChip=dn=>{if(!dn)return '';
+      const label=esc2(typeof titleName==='function'?titleName(dn):dn);
+      const inner=(typeof docAva==='function'?docAva(dn):'')+'<span>'+label+'</span>';
+      const k=(typeof docKey==='function')?docKey(dn):'';
+      return (k&&typeof DOCMAP!=='undefined'&&DOCMAP.has(k))
+        ?'<a class="vid-doc-chip" href="#doctor='+encodeURIComponent(k)+'" aria-label="صفحة '+label+'">'+inner+'</a>'
+        :'<span class="vid-doc-chip">'+inner+'</span>';};
     vl.innerHTML=res.slice(0,30).map(v=>{const dn=docOf(v);
-      return '<a class="vid-row" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="270" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+
-      '<span class="vid-title">'+esc2(v.t)+'</span>'+
-      '<span class="vid-meta">'+(dn?'<span class="vid-doc">'+esc2(typeof titleName==='function'?titleName(dn):dn)+'</span>':'')+(VIEWS[v.v]?'<span class="vid-views">'+fmt(VIEWS[v.v])+'</span>':'')+'</span></a>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
+      return '<article class="vid-row"><a class="vid-main" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="270" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+
+      '<span class="vid-title">'+esc2(v.t)+'</span></a>'+
+      '<span class="vid-meta">'+docChip(dn)+(VIEWS[v.v]?'<span class="vid-views">'+fmt(VIEWS[v.v])+'</span>':'')+'</span></article>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
   }
+  window.__renderVideos=renderVideos;
   if(vq){vq.addEventListener('input',renderVideos);renderVideos();}
   // bottom nav: real tabs. One section visible at a time, instant switch
   // (no smooth scroll through tens of thousands of pixels and other

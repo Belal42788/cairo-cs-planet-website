@@ -20,11 +20,12 @@
       'ر411','CS401','CS403','ر441','ر481','CS406','CS415','CS417','CS426',
       'CS402','CS407','CS408','ر442','ر451','ر482','CS427','CS428','ر493','ر494'];
     const planIdx=c=>{const i=PLAN_ORDER.indexOf(String(c||'').replace(/^س/,'CS').replace(/\s/g,''));return i<0?999:i;};
-    const rows=MATERIAL.filter(s=>(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)))
+    const f=window.__filterState?window.__filterState():null;
+    const rows=MATERIAL.filter(s=>(!f||window.__materialMatchesFilter(s,f))&&(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)))
       .slice().sort((a,b)=>a.year-b.year||planIdx(a.code)-planIdx(b.code));
     const escM=typeof esc==='function'?esc:(x=>String(x??''));
     const names=['','أولى','تانية','تالتة','رابعة'];
-    const years=openYear&&!val?[openYear]:[1,2,3,4];
+    const years=f&&f.year!=='الكل'?[Number(f.year)]:openYear&&!val?[openYear]:[1,2,3,4];
     const shown=rows.filter(s=>years.includes(s.year));
     cnt.textContent=shown.length+' مادة';
     const norm=c=>String(c||'').replace(/^س/,'CS').replace(/\s/g,'').toUpperCase();
@@ -59,9 +60,12 @@
       return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+inPlan.map(subjectCard).join('')+
         (offPlan.length?'<p class="mat-extra-label">مواد إضافية</p>'+offPlan.map(subjectCard).join(''):'')+extra+'</div></section>';
     };
-    let h=(!val?'<div class="mat-year-chips" role="tablist" aria-label="اختار السنة">'+[1,2,3,4].map(yy=>'<button type="button" role="tab" aria-selected="'+(yy===openYear)+'" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'<small>'+MATERIAL.filter(x=>x.year===yy).length+' مادة</small></button>').join('')+'</div>':'')+years.map(yearBlock).join('');
+    let h=(!val?'<div class="mat-year-chips" role="tablist" aria-label="اختار السنة">'+[1,2,3,4].map(yy=>'<button type="button" role="tab" aria-selected="'+(yy===(f&&f.year!=='الكل'?Number(f.year):openYear))+'" class="mat-chip'+(yy===(f&&f.year!=='الكل'?Number(f.year):openYear)?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'<small>'+MATERIAL.filter(x=>x.year===yy).length+' مادة</small></button>').join('')+'</div>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
-    grid.querySelectorAll('.mat-chip').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.y;renderMat();}));
+    grid.querySelectorAll('.mat-chip').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.y;
+      const fy=document.getElementById('fYear');
+      if(fy&&fy.value!==b.dataset.y){fy.value=b.dataset.y;fy.dispatchEvent(new Event('change'));}
+      else renderMat();}));
     grid.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{
       const panel=b.nextElementSibling,open=panel.hidden;
       grid.querySelectorAll('.mat-choice').forEach(x=>x.hidden=true);

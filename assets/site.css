@@ -1415,3 +1415,70 @@ body.doctor-open .doctor-page{max-width:1100px;margin:16px auto 34px;padding:0 1
 .doc-card .contact-icons,.sp-doc .contact-icons{gap:2px}
 .doc-card .contact-icons a,.sp-doc .contact-icons a{width:36px;height:36px;min-height:36px}
 .doc-card .contact-icons img.contact-logo,.sp-doc .contact-icons img.contact-logo{height:24px!important;max-width:36px}
+
+/* Bilal 2027-01-02: filter panel above the bottom nav, scrolls if tall */
+.search-dock.filters-open{z-index:150}
+.search-dock .filters{z-index:150;max-height:calc(100dvh - 190px);overflow-y:auto}
+body:has(.search-dock.filters-open) .bottom-nav{z-index:40}
+
+/* Bilal 2027-01-02 desktop round: the header bar is ALWAYS visible on
+   desktop (it used to hide in the hero, leaving the section pill
+   floating on white), the section pill sits INSIDE the header, and
+   the sticky search starts clearly below the header instead of
+   tucking into the section pill (same width, touching). Playlist
+   cards are bigger: 4 across on a wide screen, 3 on a narrower
+   desktop, never 5 small ones; doctor names under a playlist wrap
+   two to a line instead of stretching the card, and cards no longer
+   stretch to the tallest neighbour leaving empty white. */
+@media(min-width:861px){
+ body{padding-top:var(--bar-h)}
+ .topbar{transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  background:linear-gradient(180deg,#06184f,#082078);border-bottom:1px solid rgba(190,242,60,.35);
+  box-shadow:0 10px 24px rgba(2,10,40,.35)}
+ .topbar .bar-inner{opacity:1!important}
+ .bottom-nav{top:7px!important;height:50px!important;padding:4px!important;max-width:620px}
+ .bottom-nav a{min-height:0!important;height:42px!important;font-size:13px!important}
+ .bottom-nav a svg{width:18px!important;height:18px!important}
+ .search-bar{top:calc(var(--bar-h) + 10px)!important;background:transparent!important;box-shadow:none!important;padding:0 12px 10px!important}
+ .search-bar .search-slot{max-width:600px}
+ .search-bar .search-dock{box-shadow:0 14px 34px rgba(2,10,40,.28)}
+ .grid{grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+ .vid-list{align-items:start}
+}
+@media(min-width:1600px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+}
+.card-doctors{gap:6px 12px;padding:10px 14px 12px}
+.card-doc{font-size:15px;min-height:40px}
+.card-doc .doc-ava{width:34px;height:34px;flex-basis:34px}
+/* Bilal 2027-01-02: the doctor under a video is shown with his card
+   (photo + name, opens his page) exactly like under a playlist,
+   not as plain text. */
+.vid-main{display:block;text-decoration:none}
+.vid-main:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:12px}
+.vid-meta{align-items:center;padding:4px 14px 12px}
+.vid-doc-chip{display:inline-flex;align-items:center;gap:7px;color:#082078;text-decoration:none;
+ font-size:14.5px;font-weight:700;line-height:1.4;min-height:40px}
+.vid-doc-chip .doc-ava{width:32px;height:32px;flex-basis:32px;border-radius:50%;object-fit:cover}
+a.vid-doc-chip:hover,a.vid-doc-chip:focus-visible{text-decoration:underline}
+
+/* Bilal 2027-01-02: doctor cards keep their own height (a card with
+   few subjects no longer stretches beside a card with many), the
+   «+N مواد» chip reads as a count, subject files sit full width
+   under the head, and the footer is one compact strip instead of a
+   tall dark block with a big empty gap above it (material page). */
+.doc-grid{align-items:start}
+.doc-chip.doc-more{background:#082078;color:#BEF23C;border-color:#082078;font-weight:900}
+.live-mat{margin-top:8px}
+footer.foot-strip{flex-direction:row!important;justify-content:space-between!important;
+ gap:10px 22px!important;margin-top:16px!important;padding:16px 28px!important}
+footer.foot-strip .slog{font-size:25px!important}
+footer.foot-strip .foot-link{width:44px!important;height:44px!important}
+footer.foot-strip .foot-link img{height:26px!important}
+@media(max-width:860px){
+ footer.foot-strip{flex-direction:column!important;justify-content:center!important;
+  padding:20px 16px calc(98px + env(safe-area-inset-bottom))!important}
+ footer.foot-strip .slog{font-size:24px!important}
+}
+
+@media(min-width:861px){.sp-head{align-items:center}}

@@ -141,11 +141,14 @@ addEventListener('popstate',routeDoctor); /* tab pushState entries fire popstate
    video page render through this same function, never a lookalike. */
 function doctorCard(k){
   const e=DOCMAP.get(k)||{name:k,subjects:new Set(),lists:[]};
-  return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
+  return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}" data-key="${esc(k)}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
     `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
     `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(k)}">${esc(titleName(e.name))}</a></h3>${externalBadge(k)}`+
     `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
-    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
+    /* Bilal 2027-01-02: a doctor who taught many subjects used to stretch
+       his card far beyond his neighbours and wreck the grid. The card
+       shows the first four subjects and a count; his page lists them all. */
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].slice(0,4).map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}${e.subjects.size>4?`<span class="doc-chip doc-more">+${e.subjects.size-4} مواد</span>`:''}</div></div>`:'')+
     `<div class="doc-card-foot">${contactLinks(k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`;
 }
 window.doctorCard=doctorCard;
@@ -204,17 +207,50 @@ function closeSubject(){
   dispatchEvent(new Event('doctor-route'));
 }
 
+/* Filters (Bilal 2027-01-02: «الفلاتر مش شغالة»): the funnel sits beside
+   the one search in EVERY section, but it only ever filtered the hidden
+   playlist grid, so in videos/doctors/material nothing visibly changed.
+   One shared matcher now drives playlists, videos, doctors, material
+   and search results alike. */
+const filterState=()=>({dept:selDept.value,year:selYear.value,type:selType.value});
+const filtersActive=f=>f.dept!=='الكل'||f.year!=='الكل'||f.type!=='الكل';
+const playlistMatchesFilter=(d,f=filterState())=>
+  (f.dept==='الكل'||d.dept===f.dept)&&
+  (f.year==='الكل'||String(d.year)===f.year)&&
+  (f.type==='الكل'||d.type===f.type);
+const normCode=c=>String(c||'').replace(/^س/,'CS').replace(/\s/g,'').toUpperCase();
+const playlistsForCode=code=>{const codes=normCode(code).split('&');
+  return DATA.filter(d=>normCode(d.code).split('&').some(c=>codes.includes(c)));};
+const videoMatchesFilter=(v,f=filterState())=>{
+  if(!filtersActive(f))return true;
+  const code=(String(v.s||'').match(/\(([^)]+)\)/)||[])[1]||'';
+  let pls=code?playlistsForCode(code):[];
+  if(!pls.length)pls=DATA.filter(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
+  return pls.some(d=>playlistMatchesFilter(d,f));};
+const MAT_DEPT={'علوم الحاسب':['علوم حاسب'],'الرياضيات':['رياضة','الرياضيات','إحصاء'],
+  'علوم عامة':['فيزياء','كيمياء','متطلبات جامعة']};
+const materialMatchesFilter=(s,f=filterState())=>{
+  if(f.year!=='الكل'&&String(s.year)!==f.year)return false;
+  if(f.dept!=='الكل'&&!(MAT_DEPT[f.dept]||[]).includes(s.department))return false;
+  if(f.type!=='الكل'&&!playlistsForCode(s.code).some(d=>d.type===f.type))return false;
+  return true;};
+window.__filterState=filterState;window.__filtersActive=filtersActive;
+window.__playlistMatchesFilter=playlistMatchesFilter;
+window.__videoMatchesFilter=videoMatchesFilter;
+window.__materialMatchesFilter=materialMatchesFilter;
+
 function apply(push=true){
   const q=norm(qInput.value),qc=compact(qInput.value),dept=selDept.value,year=selYear.value,type=selType.value;
   const list=DATA.filter(d=>{
-    if(dept!=='الكل'&&d.dept!==dept)return false;
-    if(year!=='الكل'&&String(d.year)!==year)return false;
-    if(type!=='الكل'&&d.type!==type)return false;
+    if(!playlistMatchesFilter(d,{dept,year,type}))return false;
     const hay=d.subject+' '+d.subject+' '+d.playlist+' '+d.code+' '+d.doctor+' '+(d.doctors||[]).join(' ')+' '+d.dept+' '+d.dept+' '+d.type;if(q&&!norm(hay).includes(q)&&!compact(hay).includes(qc))return false;
     return true;
   });
   grid.innerHTML=list.map(card).join('');
-  document.querySelectorAll('.doc-card').forEach(c=>{c.style.display=(!q||c.dataset.search.includes(q)||compact(c.dataset.search).includes(qc))?'':'none';});
+  document.querySelectorAll('.doc-card').forEach(c=>{
+    const e=DOCMAP.get(c.dataset.key);
+    const okF=!filtersActive({dept,year,type})||!!(e&&e.lists.some(d=>playlistMatchesFilter(d,{dept,year,type})));
+    c.style.display=(okF&&(!q||c.dataset.search.includes(q)||compact(c.dataset.search).includes(qc)))?'':'none';});
   /* Airbnb/YouTube pattern: active filters stay visible as removable chips */
   const act=[];
   if(qInput.value.trim())act.push(['بحث: '+qInput.value.trim(),'q']);
@@ -241,6 +277,11 @@ function apply(push=true){
     if(type!=='الكل')p.set('type',type);
     history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash);
   }
+  /* same filters, current section: videos/material re-render, open
+     search results re-run (app-05/app-08/app-10 listen or expose) */
+  if(window.__renderVideos)window.__renderVideos();
+  if(window.__renderMat)window.__renderMat();
+  dispatchEvent(new Event('filters-changed'));
 }
 /* Refresh starts fresh (Bilal 2026-12-30): a reload clears the search,
    filters and doctor hash and opens at the top. A fresh/shared link with

@@ -4,7 +4,7 @@
    to the internal hash the app already understands, and keeps the visible
    path canonical when the hash changes. Old hash links keep working. */
 (function () {
-  var TAB_PATH = { subjects: '/playlists', videos: '/videos', doctors: '/doctors', material: '/material' };
+  var TAB_PATH = { subjects: '/playlists', videos: '/videos', doctors: '/doctors', material: '/material', contact: '/contact' };
   function hashForPath(p) {
     var m;
     if (p === '/' || p === '/index.html') return '';
@@ -12,7 +12,7 @@
     if (p === '/videos') return '#tab-videos';
     if (p === '/doctors') return '#tab-doctors';
     if (p === '/material') return '#tab-material';
-    if (p === '/contact') { window.__gotoContact = true; return '#tab-material'; }
+    if (p === '/contact') return '#tab-contact';
     if ((m = p.match(/^\/playlist\/(.+)$/))) return '#subject=' + m[1];
     if ((m = p.match(/^\/video\/([\w-]+)\/transcript$/))) return '#transcript=' + m[1];
     if ((m = p.match(/^\/video\/([\w-]+)$/))) return '#video=' + m[1];
@@ -22,7 +22,7 @@
   function pathForHash(h) {
     var m;
     if (!h || h === '#') return '/';
-    if ((m = h.match(/^#tab-(subjects|videos|doctors|material)$/))) return TAB_PATH[m[1]];
+    if ((m = h.match(/^#tab-(subjects|videos|doctors|material|contact)$/))) return TAB_PATH[m[1]];
     if ((m = h.match(/^#subject=(.+)$/))) return '/playlist/' + m[1];
     if ((m = h.match(/^#video=([\w-]+)(?:@.+)?$/))) return '/video/' + m[1];
     if ((m = h.match(/^#transcript=([\w-]+)$/))) return '/video/' + m[1] + '/transcript';
@@ -48,9 +48,5 @@
   window.addEventListener('popstate', function () { setTimeout(sync, 0); });
   document.addEventListener('DOMContentLoaded', function () {
     sync();
-    if (window.__gotoContact) {
-      var el = document.getElementById('contact');
-      if (el) setTimeout(function () { el.scrollIntoView(); }, 350);
-    }
   });
 })();

@@ -59,12 +59,14 @@
       results.hidden=false;document.body.classList.add('searching');}
     if(window.ensureVideos)await ensureVideos();
     if(my!==seq)return;
-    const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+aliasOf(d.code)+' '+(d.doctors||[]).join(' ')));
-    const docs=[...DOCMAP.entries()].filter(([k,e])=>match(val,k+' '+e.name));
+    const f=window.__filterState?window.__filterState():null;
+    const passPl=d=>!f||window.__playlistMatchesFilter(d,f);
+    const pls=(window.DATA||DATA).filter(d=>passPl(d)&&match(val,d.playlist+' '+d.subject+' '+d.code+' '+aliasOf(d.code)+' '+(d.doctors||[]).join(' ')));
+    const docs=[...DOCMAP.entries()].filter(([k,e])=>(!f||!window.__filtersActive(f)||e.lists.some(d=>passPl(d)))&&match(val,k+' '+e.name));
     const docKeys=new Set(docs.map(([k])=>k));
-    const docPls=(window.DATA||DATA).filter(d=>(d.doctors||[]).some(n=>docs.some(([k,e])=>norm(n).includes(norm(e.name).split(' ').slice(-2).join(' '))||norm(k)===norm(n))));
-    const vids=(window.VIDEOS||[]).filter(v=>match(val,v.t+' '+v.s+' '+v.k+' '+aliasOf((v.s.match(/\(([^)]+)\)/)||[])[1])));
-    const mats=(typeof MATERIAL!=='undefined'?MATERIAL:[]).filter(s=>match(val,s.name+' '+s.code+' '+s.department+' '+aliasOf(s.code)));
+    const docPls=(window.DATA||DATA).filter(d=>passPl(d)&&(d.doctors||[]).some(n=>docs.some(([k,e])=>norm(n).includes(norm(e.name).split(' ').slice(-2).join(' '))||norm(k)===norm(n))));
+    const vids=(window.VIDEOS||[]).filter(v=>(!f||window.__videoMatchesFilter(v,f))&&match(val,v.t+' '+v.s+' '+v.k+' '+aliasOf((v.s.match(/\(([^)]+)\)/)||[])[1])));
+    const mats=(typeof MATERIAL!=='undefined'?MATERIAL:[]).filter(s=>(!f||window.__materialMatchesFilter(s,f))&&match(val,s.name+' '+s.code+' '+s.department+' '+aliasOf(s.code)));
     let h='<h2 class="sr-title">نتائج البحث عن «'+escH(val)+'»</h2>';
     const group=(title,items)=>{if(items)h+='<div class="sr-group"><h3>'+title+'</h3>'+items+'</div>';};
     /* Bilal 2026-12-31: search results are images only — doctor photo,
@@ -110,6 +112,7 @@
     e.stopPropagation();clearTimeout(deb);deb=setTimeout(runSearch,180);
   },true);
   q.addEventListener('focus',()=>{if(q.value.trim().length>=2)runSearch();});
+  addEventListener('filters-changed',()=>{if(q.value.trim().length>=2)runSearch();});
   clearBtn.addEventListener('click',()=>{q.value='';runSearch();q.focus();});
   /* Enter: one handler only (capture stops the old grid-filter submit in
      app-01), keep text+results, close the phone keyboard. */
@@ -172,6 +175,22 @@
       syncNav();
     });
   }
+  /* Bilal 2027-01-02: «انضم إلى فريقنا» in the footer was dead — it
+     pointed at #contact, which only scrolled to the hidden section.
+     It now opens the contact tab and preselects the join request. */
+  const joinBtn=document.querySelector('.foot-join');
+  if(joinBtn)joinBtn.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    exitSearch();
+    ['videoPage','subjectPage','doctorPage','transcriptPage'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.innerHTML='';}});
+    document.body.classList.remove('video-open','subject-open','doctor-open','transcript-open');
+    try{history.pushState(null,'','/contact');}catch(_){}
+    if(window.__setTab)__setTab('contact','start');
+    const cf=document.getElementById('cfType');if(cf)cf.value='انضم إلى فريقنا';
+    document.title='تواصل معانا وانضم إلينا — Cairo CS Planet';
+    syncNav();
+  });
   /* Bilal 2027-01-02: the logo goes home from anywhere. It used to be
      href="#top", which only scrolled up — inside a transcript the
      router re-opened the transcript and the page never left. */
