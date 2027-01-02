@@ -27,7 +27,7 @@ let VIDEOS=[];
   // (no smooth scroll through tens of thousands of pixels and other
   // sections), and every tab remembers its own scroll place.
   const btns=[...document.querySelectorAll('.bottom-nav button')];
-  const tabScroll={};let currentTab='subjects';
+  const tabScroll={};let currentTab='subjects';let suppressUntil=0;
   const detailOpen=()=>/doctor-open|subject-open|video-open|transcript-open/.test(document.body.className);
   const sectionTop=id=>{const sec=document.getElementById(id);if(!sec)return 0;const t=sec.querySelector('h2')||sec;
     const bar=document.getElementById('topbar'),dock=document.getElementById('searchBar')||document.getElementById('searchDock');
@@ -47,15 +47,18 @@ let VIDEOS=[];
     /* Bilal: each tab keeps its own place; first visit starts at its heading.
        Layout settles after the switch, so first-visit target is recomputed. */
     const saved=restore==='start'?null:(restore!=null?restore:tabScroll[tab]);
+    suppressUntil=Date.now()+400;
     if(saved!=null){instantScroll(saved);requestAnimationFrame(()=>instantScroll(saved));return;}
-    instantScroll(sectionTop(tab));
-    requestAnimationFrame(()=>{if(currentTab===tab)instantScroll(sectionTop(tab));
-      setTimeout(()=>{if(currentTab===tab)instantScroll(sectionTop(tab));},140);});
+    /* first visit: section starts at the very top (hero is collapsed
+       outside subjects, header+search+ticker sit above the heading) */
+    instantScroll(0);
+    requestAnimationFrame(()=>{if(currentTab===tab)instantScroll(0);
+      setTimeout(()=>{if(currentTab===tab&&Date.now()<suppressUntil)instantScroll(0);},160);});
   }
   window.__setTab=setTab;window.__currentTab=currentTab;
   let ticking=false;
   addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{
-    ticking=false;if(!detailOpen())tabScroll[currentTab]=scrollY;});},{passive:true});
+    ticking=false;if(!detailOpen()&&Date.now()>=suppressUntil)tabScroll[currentTab]=scrollY;});},{passive:true});
   btns.forEach(b=>b.addEventListener('click',()=>{
     const gp=document.getElementById('globalResults');if(gp)gp.hidden=true;
     const tab=b.dataset.nav;
@@ -64,7 +67,7 @@ let VIDEOS=[];
   }));
   const initTab=(location.hash.match(/^#tab-(subjects|videos|doctors|material|contact)$/)||location.hash.match(/^#(videos|doctors|material|contact)$/)||[])[1];
   if(initTab&&initTab!=='subjects'){requestAnimationFrame(()=>setTab(initTab,null));
-    addEventListener('load',()=>setTab(initTab,sectionTop(initTab)),{once:true});}
+    addEventListener('load',()=>setTab(initTab,'start'),{once:true});}
   else{document.body.classList.add('tabbed');document.body.dataset.tab='subjects';markActive();}
   // global search panel on main search
   const q=document.getElementById('q'),dock=document.getElementById('searchDock');

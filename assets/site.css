@@ -1152,3 +1152,29 @@ body.tabbed .ticker{visibility:visible!important}
 .mat-chip{min-height:46px;border-radius:999px}
 .search-bar{padding:6px 12px 8px!important;border-bottom:0!important;box-shadow:0 4px 14px rgba(8,32,120,.06)!important}
 .search-bar .search-slot{margin:0 auto!important;min-height:0!important}
+
+/* Bilal 2027-01-02: sections start at their beginning, header always
+   visible outside subjects, material entered directly with year chips.
+   Hero (big title) belongs to subjects only; outside it the hero is
+   just the ticker strip under the fixed header, so every section
+   heading sits at the top and scroll 0 is its start. */
+body.tabbed:not([data-tab="subjects"]) .hero{min-height:0!important;padding-top:var(--bar-h)!important}
+body.tabbed:not([data-tab="subjects"]) .hero .wrap,
+body.tabbed:not([data-tab="subjects"]) .hero-words{display:none!important}
+body.tabbed:not([data-tab="subjects"]) .topbar{transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:linear-gradient(180deg,#06184f,#082078);border-bottom:1px solid rgba(190,242,60,.35);box-shadow:0 10px 24px rgba(2,10,40,.35)}
+body.tabbed:not([data-tab="subjects"]) .topbar .bar-inner{opacity:1!important}
+body.tabbed:not([data-tab="subjects"]) .site-logo{transform:translate(var(--dock-x,0px),var(--dock-y,0px)) scale(var(--dock-s,.17))!important}
+body.tabbed:not([data-tab="subjects"]) .videos-sec,
+body.tabbed:not([data-tab="subjects"]) .doctors-sec,
+body.tabbed:not([data-tab="subjects"]) .mat-sec,
+body.tabbed:not([data-tab="subjects"]) .contact-sec{padding-top:18px}
+/* material: segmented year selector, sticky under header+search */
+.mat-year-chips{position:sticky;top:calc(var(--bar-h) + 66px);z-index:40;display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px!important;background:#e7eefc;border:1.5px solid #dbe4fb;border-radius:18px;padding:5px;margin:0 0 16px!important;box-shadow:0 8px 20px rgba(8,32,120,.10)}
+.mat-chip{min-height:52px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:#33477d!important;font-weight:900;font-size:15.5px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.3;padding:6px 2px!important;cursor:pointer}
+.mat-chip small{font-size:12px;font-weight:800;opacity:.75}
+.mat-chip.on{background:#082078!important;color:#fff!important;box-shadow:0 6px 16px rgba(8,32,120,.28)}
+.mat-chip.on small{color:#BEF23C;opacity:1}
+.mat-year{margin:2px 0 12px!important;font-size:21px!important}
+.mat-subject{border-radius:16px!important}
+.mat-sub-name{font-size:17.5px!important;font-weight:900}
+@media(max-width:420px){.mat-chip{font-size:14.5px!important}.mat-chip small{font-size:11.5px}}

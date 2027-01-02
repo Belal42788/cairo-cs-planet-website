@@ -5,7 +5,7 @@
 (function(){
   const grid=document.getElementById('matGrid'),q=document.getElementById('matQ'),
         cnt=document.getElementById('matCount');
-  let openYear=null;
+  let openYear=1; /* Bilal: enter material directly, year chips on top */
   function renderMat(){
     if(!grid)return;
     const val=(q.value||'').trim().toLowerCase();
@@ -23,14 +23,6 @@
       .slice().sort((a,b)=>a.year-b.year||planIdx(a.code)-planIdx(b.code));
     const escM=typeof esc==='function'?esc:(x=>String(x??''));
     const names=['','أولى','تانية','تالتة','رابعة'];
-    if(!val&&!openYear){
-      cnt.textContent='اختار سنتك';
-      grid.innerHTML='<div class="mat-years">'+[1,2,3,4].map(yy=>{const ys=MATERIAL.filter(s=>s.year===yy);
-        const tgN=ys.reduce((a,s)=>a+(s.telegram||[]).length,0),drN=ys.filter(s=>s.drive_subject_folder).length;
-        return '<button type="button" class="mat-year-card" data-year="'+yy+'"><span class="mat-year-num">'+yy+'</span><span class="mat-year-main"><b>سنة '+names[yy]+'</b><span class="mat-year-counts"><i>'+ys.length+' مادة</i><i>تيليجرام '+tgN+'</i><i>درايف '+drN+'</i></span></span><span class="mat-year-arrow" aria-hidden="true">←</span></button>';}).join('')+'</div>';
-      grid.querySelectorAll('.mat-year-card').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.year;renderMat();}));
-      return;
-    }
     const years=openYear&&!val?[openYear]:[1,2,3,4];
     const shown=rows.filter(s=>years.includes(s.year));
     cnt.textContent=shown.length+' مادة';
@@ -66,7 +58,7 @@
       return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+inPlan.map(subjectCard).join('')+
         (offPlan.length?'<p class="mat-extra-label">مواد إضافية</p>'+offPlan.map(subjectCard).join(''):'')+extra+'</div></section>';
     };
-    let h=(openYear&&!val?'<div class="mat-year-chips">'+[1,2,3,4].map(yy=>'<button type="button" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'</button>').join('')+'</div>':'')+years.map(yearBlock).join('');
+    let h=(!val?'<div class="mat-year-chips" role="tablist" aria-label="اختار السنة">'+[1,2,3,4].map(yy=>'<button type="button" role="tab" aria-selected="'+(yy===openYear)+'" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'<small>'+MATERIAL.filter(x=>x.year===yy).length+' مادة</small></button>').join('')+'</div>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
     grid.querySelectorAll('.mat-chip').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.y;renderMat();}));
     grid.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{
