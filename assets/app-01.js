@@ -141,7 +141,7 @@ addEventListener('popstate',routeDoctor); /* tab pushState entries fire popstate
    video page render through this same function, never a lookalike. */
 function doctorCard(k){
   const e=DOCMAP.get(k)||{name:k,subjects:new Set(),lists:[]};
-  return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}" data-key="${esc(k)}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
+  return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}${e.subjects.size?'':' doc-card-compact'}" data-key="${esc(k)}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
     `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
     `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(k)}">${esc(titleName(e.name))}</a></h3>`+
     `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
@@ -153,7 +153,7 @@ function doctorCard(k){
        fitDocChips() hides the overflow and puts a «ومواد أخرى» chip
        inside those same two lines, never on a line of its own; the
        doctor page lists them all. */
-    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}<span class="doc-chip doc-more" hidden>ومواد أخرى</span></div></div>`:'<div class="doc-subjects doc-subjects-empty" aria-hidden="true"><span class="doc-subjects-label">&nbsp;</span><div class="doc-chips"></div></div>')+
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}<span class="doc-chip doc-more" hidden>ومواد أخرى</span></div></div>`:'')+
     `<div class="doc-card-foot">${contactLinks(k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`;
 }
 window.doctorCard=doctorCard;
@@ -220,10 +220,10 @@ function openSubject(pid){
   page.innerHTML=backBtn+`<div class="sp-head"><img class="sp-cover" src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:860px) 92vw, 520px" alt="${'غلاف '+esc(d.subject)}" width="1280" height="720">
     <div class="sp-info"><h2 class="sp-title">${esc(dispSubject(d.subject))}</h2>
     <p class="sp-meta">${esc([d.code,yearName(d.year),d.type,d.count?d.count+' فيديو':''].filter(Boolean).join(' · '))}</p>
-    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3>`+(d.doctors||[]).map(n=>doctorCard(docKey(n))).join(''):''}
     <h3 class="sp-h">المادة والماتيريال</h3><div class="sp-actions">
     ${d.external?`<a class="sp-yt" target="_blank" rel="noopener" href="${esc(d.external)}">افتح قائمة الفيديوهات على Telegram</a>`:`<a class="sp-yt" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${encodeURIComponent(d.pid)}">افتح قائمة الفيديوهات</a>`}
     ${tgLinks(d)}${driveLink(d)}</div></div></div>
+    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3><div class="sp-docs">`+(d.doctors||[]).map(n=>doctorCard(docKey(n))).join('')+'</div>':''}
     ${window.__playlistVideos?__playlistVideos(d.pid):''}
     ${same.length?`<h3 class="sp-h">قوائم تانية لنفس المادة</h3><div class="sp-list">${same.map(x=>`<a href="#subject=${encodeURIComponent(x.pid)}">${esc(x.playlist)}<small>${esc([x.code,x.type,x.count?x.count+' فيديو':''].filter(Boolean).join(' · '))}</small></a>`).join('')}</div>`:''}`;
   document.getElementById('doctorPage').hidden=true;

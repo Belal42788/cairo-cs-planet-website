@@ -75,11 +75,14 @@
     group('الدكاترة',docs.slice(0,8).map(([k,e])=>'<a class="sr-doc" href="#doctor='+encodeURIComponent(k)+'"><img src="'+escH(docPhoto(e.name))+'" alt="" loading="lazy" width="320" height="320"><span>'+escH(typeof titleName==='function'?titleName(e.name):e.name)+'</span></a>').join(''));
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
     group('قوائم الفيديوهات',allPls.length?'<div class="sr-plist">'+allPls.slice(0,12).map(d=>'<a class="sr-prow" href="#subject='+encodeURIComponent(d.pid)+'"><img src="'+escH(coverSm(d.img))+'" srcset="'+escH(coverSrcset(d.img))+'" sizes="148px" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="sr-pt"><b>'+escH(d.playlist)+'</b><small>'+escH(d.subject)+(d.code?' · '+escH(d.code):'')+'</small></span></a>').join('')+'</div>':'');
+    /* Bilal 2027-01-02: material shows in search as its own clear card
+       (subject name, code, Drive/Telegram buttons), before the videos,
+       not a small line buried under them. */
+    group('الماتيريال',mats.length?'<div class="sr-mat-grid">'+mats.slice(0,8).map(s=>'<article class="sr-mat-card"><b>'+escH(s.name)+'</b><small>'+escH([s.code,s.year?'سنة '+['','أولى','تانية','تالتة','رابعة'][s.year]:'',s.department].filter(Boolean).join(' · '))+'</small><span class="sr-mat-links">'+(s.drive_subject_folder?'<a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف المادة</a>':'')+((s.telegram||[]).map((u,i)=>'<a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام المادة'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</span></article>').join('')+'</div>':'');
     /* Bilal 2027-01-02: videos in search look exactly like playlists —
        one row each: thumbnail, title, subject under it. */
     const shownVids=vids.slice(0,12);
     group('الفيديوهات',shownVids.length?'<div class="sr-plist">'+shownVids.map(v=>'<a class="sr-prow" href="#video='+v.v+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="sr-pt"><b>'+escH(v.t)+'</b><small>'+escH(v.s)+'</small></span></a>').join('')+'</div>':'');
-    group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
       h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/contact">اقترح إضافتها</a>.</p><p class="sr-empty-actions"><button type="button" class="sr-show-all">اعرض كل المواد</button></p>';
     h+='<div class="sr-group" id="srTranscript" '+(val.length>=3&&window.__transcriptSearch?'':'hidden')+'><h3>اتقال في فيديو</h3><div class="skl-search" aria-hidden="true">'+

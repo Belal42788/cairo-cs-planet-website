@@ -1649,3 +1649,29 @@ body.transcript-open .quick-links{display:none!important}
 .doc-card{min-height:383px!important}
 .vp-sec-doc .doc-card,.sp-info .doc-card{min-height:0!important}
 .sp-info .doc-card>div,.vp-sec-doc .doc-card>div{flex:none}
+
+/* Bilal 2027-01-02 batch: «ومواد أخرى» was on EVERY doctor card because
+   .doc-chip{display:inline-flex} overrides the [hidden] attribute;
+   contact-only doctors (no subject taught) got a big empty card;
+   playlist page doctor card + void; pixelated logo; material in
+   search; section headings removed; overscroll blue vs footer. */
+.doc-card .doc-chip[hidden]{display:none!important}
+.doc-card{min-height:340px!important}
+.doc-card.doc-card-compact{min-height:0!important;height:auto;align-self:start}
+.vp-sec-doc .doc-card,.sp-docs .doc-card{min-height:0!important;height:auto}
+.sp-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}
+.sp-docs .doc-card{max-width:460px;width:100%}
+.sp-docs .doc-card .doc-chips{height:auto;min-height:0}
+.sp-info .sp-actions{margin-top:6px}
+.site-logo{will-change:auto}
+.site-logo.docked{filter:none}
+.logo-svg,.hero-words-svg{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.sr-mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.sr-mat-card{background:#fff;border:1.5px solid #dbe4ff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 18px rgba(8,32,120,.07)}
+.sr-mat-card b{color:#082078;font-size:17px}
+.sr-mat-card small{color:#5a6f9e;font-weight:700}
+.sr-mat-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sr-mat-links a{background:#082078;color:#fff;text-decoration:none;font-weight:900;font-size:13.5px;padding:8px 16px;border-radius:999px;display:inline-flex;align-items:center;min-height:40px}
+.contact-intro{color:#33477d;font-weight:700;line-height:1.9;max-width:720px;margin:0 0 16px}
+html{background:#082078}
+footer.foot-strip{background:linear-gradient(180deg,#0a2a8a,#082078)!important}

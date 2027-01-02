@@ -152,7 +152,7 @@
          making it three times the cover height and leaving the area
          under the cover completely empty. Files now go full width
          under the whole head (cover + info), before the videos. */
-      const anchor=page.querySelector('.sp-head');
+      const anchor=page.querySelector('.sp-docs')||page.querySelector('.sp-head');
       const div=document.createElement('div');
       div.className='live-mat';div.innerHTML=h;
       if(anchor)anchor.after(div);else page.appendChild(div);

@@ -25,7 +25,6 @@ let VIDEOS=[];
     const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+?)(?:\s+(?:Sec\.|Chapter|Ch\.|Part).*)?$/);if(m)return m[1].trim();
       const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
       return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
-    const fmt=n=>n>=1000?((n/1000).toFixed(1).replace(/\.0$/,'')+' ألف مشاهدة'):(n+' مشاهدة');
     /* Bilal 2027-01-02: the doctor under a video gets his card (photo +
        name, opens his page) exactly like under a playlist. The card is
        a link of its own, so the video link wraps cover+title only. */
@@ -39,7 +38,7 @@ let VIDEOS=[];
     vl.innerHTML=res.slice(0,30).map(v=>{const dn=docOf(v);
       return '<article class="vid-row"><a class="vid-main" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="270" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+
       '<span class="vid-title">'+esc2(v.t)+'</span></a>'+
-      '<span class="vid-meta">'+docChip(dn)+(VIEWS[v.v]?'<span class="vid-views">'+fmt(VIEWS[v.v])+'</span>':'')+'</span></article>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
+      '<span class="vid-meta">'+docChip(dn)+'</span></article>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
   }
   window.__renderVideos=renderVideos;
   if(vq){vq.addEventListener('input',renderVideos);renderVideos();}
