@@ -1755,3 +1755,34 @@ h1,h2,h3,[id]{scroll-margin-top:150px}
  .sp-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 }
 @media(min-width:1500px){.mat-subjects{grid-template-columns:repeat(4,1fr)}}
+
+/* Bilal 2027-01-02: footer was not stuck to the bottom on short pages
+   (doctor/material/contact on phone): it sat right after the content
+   with a big empty strip under it. Body is now a full-height column
+   and the footer takes the leftover space above it, so it always ends
+   at the bottom of the screen. */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body>*{flex-shrink:0}
+footer.foot-strip{margin-top:auto!important}
+/* Short pages (material/contact/doctor) centre their content in the
+   leftover height instead of leaving one big empty strip above the
+   footer. */
+body.tabbed[data-tab="material"] .mat-sec,
+body.tabbed[data-tab="contact"] .contact-sec,
+body.doctor-open .doctor-page{margin-top:auto!important;margin-bottom:auto!important}
+body.tabbed[data-tab="material"] footer.foot-strip,
+body.tabbed[data-tab="contact"] footer.foot-strip,
+body.doctor-open footer.foot-strip{margin-top:16px!important}
+/* Material cards: content centred vertically in the stretched card
+   (no empty half under the icons), and slightly smaller icons/code
+   on desktop so long subject names fit in two lines, not three. */
+.mat-subject{display:flex;align-items:center}
+.mat-subject .mat-row{flex:1;min-width:0}
+@media(min-width:861px){
+ .mat-ic{width:40px;height:40px;min-height:40px}
+ .mat-ic::after{content:"";position:absolute;inset:-2px}
+ .mat-ic img{width:26px}
+ .mat-ics{gap:5px}
+ .mat-code{padding:3px 8px;font-size:12px}
+ .mat-sub-name{font-size:16.5px;line-height:1.45}
+}
