@@ -1007,3 +1007,26 @@ footer .slog{margin-bottom:2px}
 .mat-link.drive{border-color:#d8efa8;background:#fafff0}
 .quick-links a.yt-cta{background:#ff0000;border-color:#ff0000;color:#fff}
 .quick-links a.yt-cta span{color:#ffe1e1}
+
+/* Bilal 2027-01-02: compact quick links, no general basics */
+.quick-links{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:14px auto 6px;padding:0 12px}
+.quick-links a{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#fff;border:1.5px solid #dbe4ff;color:#082078;text-decoration:none;box-shadow:0 4px 12px rgba(8,32,120,.07)}
+.quick-links a b{font-size:14.5px;font-weight:900;white-space:nowrap}
+.quick-links .ql-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto}
+.quick-links .ql-ic svg{width:22px;height:22px}
+.quick-links .ql-ic img{height:18px;width:auto}
+.quick-links .ql-tg svg{fill:#2AABEE;width:20px;height:20px}
+.quick-links a.yt-cta{background:#ff0000;border-color:#ff0000;color:#fff}
+.mat-year-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.mat-chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid #dbe4ff;background:#fff;color:#082078;font-weight:900;font-size:15px;cursor:pointer}
+.mat-chip.on{background:#082078;color:#BEF23C;border-color:#082078}
+
+/* Bilal 2027-01-02: one dark footer strip */
+footer.foot-strip{background:linear-gradient(180deg,#082078,#04124d)!important;color:#fff;border:0!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 26px;padding:20px 16px calc(96px + env(safe-area-inset-bottom));margin-top:28px}
+@media(min-width:861px){footer.foot-strip{padding-bottom:22px}}
+footer.foot-strip .slog{color:#BEF23C;font-weight:900;font-size:19px;margin:0}
+footer.foot-strip a{color:#fff;text-decoration:none;font-weight:900;font-size:15px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+footer.foot-strip .foot-join{background:#BEF23C;color:#082078;border-radius:999px;padding:8px 18px}
+footer.foot-strip .foot-link img{height:22px;width:auto;background:transparent}
+
+.quick-links a.yt-cta .ql-ic{background:#fff;border-radius:6px;padding:2px 3px;width:28px}

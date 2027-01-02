@@ -4,15 +4,15 @@
 
 (function(){
   const grid=document.getElementById('matGrid'),q=document.getElementById('matQ'),
-        yr=document.getElementById('matYear'),cnt=document.getElementById('matCount');
+        cnt=document.getElementById('matCount');
   let openYear=null;
   function renderMat(){
     if(!grid)return;
-    const val=(q.value||'').trim().toLowerCase(), y=yr.value;
-    const rows=MATERIAL.filter(s=>(!y||String(s.year)===y)&&(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)));
+    const val=(q.value||'').trim().toLowerCase();
+    const rows=MATERIAL.filter(s=>(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)));
     const escM=typeof esc==='function'?esc:(x=>String(x??''));
     const names=['','أولى','تانية','تالتة','رابعة'];
-    if(!val&&!y&&!openYear){
+    if(!val&&!openYear){
       cnt.textContent='اختار سنتك';
       grid.innerHTML='<div class="mat-years">'+[1,2,3,4].map(yy=>{const ys=MATERIAL.filter(s=>s.year===yy);
         const tgN=ys.reduce((a,s)=>a+(s.telegram||[]).length,0),drN=ys.filter(s=>s.drive_subject_folder).length;
@@ -50,12 +50,11 @@
         link('علومنجي','https://www.3loomangyana.site/','web')+'</div></div></article>';
       return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+ys.map(subjectCard).join('')+extra+'</div></section>';
     };
-    let h=(openYear&&!val?'<button type="button" class="mat-back" id="matBack">كل السنين</button>':'')+years.map(yearBlock).join('');
+    let h=(openYear&&!val?'<div class="mat-year-chips">'+[1,2,3,4].map(yy=>'<button type="button" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'</button>').join('')+'</div>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
-    const back=document.getElementById('matBack');
-    if(back)back.addEventListener('click',()=>{openYear=null;renderMat();});
+    grid.querySelectorAll('.mat-chip').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.y;renderMat();}));
   }
-  if(q){q.addEventListener('input',renderMat);yr.addEventListener('change',renderMat);renderMat();}
+  if(q){q.addEventListener('input',renderMat);renderMat();}
   const form=document.getElementById('contactForm');
   if(form)form.addEventListener('submit',e=>{
     e.preventDefault();

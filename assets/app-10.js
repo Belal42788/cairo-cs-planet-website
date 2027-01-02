@@ -90,7 +90,6 @@
   /* one search only: hide section searches, keep material year filter */
   const vq=$('#vq');if(vq)vq.closest('.vid-search').hidden=true;
   const matQ=$('#matQ');if(matQ)matQ.hidden=true;
-  const matYear=$('#matYear');if(matYear&&!matYear.getAttribute('aria-label'))matYear.setAttribute('aria-label','فلتر السنة');
   $$('.filters select').forEach(s=>{const l=s.closest('label');const t=l&&l.querySelector('.sr-only');if(t)s.setAttribute('aria-label','فلتر '+t.textContent);});
 
   /* --- bottom nav: equal links with icons, active tap keeps place --- */
