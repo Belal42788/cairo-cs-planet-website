@@ -1388,3 +1388,11 @@ body.doctor-open .doctor-page{max-width:1100px;margin:16px auto 34px;padding:0 1
  .vp-sec,.vp-sec-doc{padding:16px 14px}
  .vp-sec-h{margin-bottom:14px}
 }
+
+/* Bilal 2027-01-02: doctor-card contact logos a bit smaller, so a
+   card with three contact methods keeps them in one neat row beside
+   the page button instead of wrapping awkwardly. Profile-page big
+   icons stay as they are. */
+.doc-card .contact-icons,.sp-doc .contact-icons{gap:2px}
+.doc-card .contact-icons a,.sp-doc .contact-icons a{width:36px;height:36px;min-height:36px}
+.doc-card .contact-icons img.contact-logo,.sp-doc .contact-icons img.contact-logo{height:24px!important;max-width:36px}
