@@ -207,7 +207,7 @@ function card(d){
   const docs=(d.doctors||[]).filter(Boolean);
   return `<article class="card" data-dept="${esc(d.dept)}">
     <a class="cover" href="#subject=${encodeURIComponent(d.pid)}" aria-label="${esc('تفاصيل '+d.subject)}"><img src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:640px) 92vw, 460px" alt="${esc('غلاف '+d.subject)}" loading="lazy" decoding="async" width="1280" height="720"></a>
-    <h3 class="sr-only">${esc(dispSubject(d.subject))}</h3>
+    <h3 class="card-name"><a href="#subject=${encodeURIComponent(d.pid)}">${esc(d.playlist||dispSubject(d.subject))}</a></h3>
     ${docs.length?`<div class="card-doctors">${docs.map(n=>`<a class="card-doc" href="#doctor=${encodeURIComponent(docKey(n))}" aria-label="${esc('صفحة '+dispName(n))}">${docAva(n)}<span>${esc(titleName(n))}</span></a>`).join('')}</div>`:''}</article>`;
 }
 

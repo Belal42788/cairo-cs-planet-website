@@ -1790,3 +1790,22 @@ body.doctor-open footer.foot-strip{margin-top:16px!important}
    (like under a playlist), with a separator line between it and
    the video title. */
 .vid-meta{align-self:stretch;justify-content:flex-start;border-top:1px solid #E3EBFB;margin:8px 14px 0;padding:8px 0 12px}
+
+/* Bilal 2027-01-02: contact text boxes were stuck together with no
+   space between them (the desktop form is a grid with no row gap),
+   playlist names come back under their covers, and playlists get
+   breathing room at the screen edges on both sides. */
+.contact-card label{margin:18px 0 7px}
+.contact-card label:first-child{margin-top:0}
+@media(min-width:861px){
+ .contact-sec .contact-card{row-gap:16px}
+ .contact-sec .contact-card label{margin:0}
+ main{padding-inline:56px}
+}
+@media(max-width:860px){main{padding-inline:30px}}
+.card-name{font-size:16.5px;font-weight:900;line-height:1.55;color:#082078;
+ margin:0;padding:11px 14px 2px;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden;
+ min-height:calc(16.5px*1.55);box-sizing:content-box}
+.card-name a{color:inherit;text-decoration:none}
+.card-name a:hover,.card-name a:focus-visible{text-decoration:underline}
