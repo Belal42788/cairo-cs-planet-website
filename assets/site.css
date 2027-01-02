@@ -1365,3 +1365,26 @@ body.doctor-open .doctor-page{max-width:1100px;margin:16px auto 34px;padding:0 1
    its section wrapper must not box it in a second card. */
 .vp-sec-doc{background:transparent;border:0;padding:0}
 .vp-sec-doc .doc-card{width:100%;box-sizing:border-box}
+
+/* Bilal 2027-01-02: sections under the video must not float into
+   each other. The page sits on a soft blue ground and every section
+   is its own white card with a clear border, shadow and heading. */
+.video-page{background:#EEF3FF;border:1.5px solid #C7D6F7;padding:18px}
+.vp-head{background:#fff;border:1.5px solid #C7D6F7;border-radius:18px;padding:16px 18px;margin-top:16px;box-shadow:0 8px 22px rgba(8,32,120,.10)}
+.vp-head .vp-title{margin-top:0}
+.vp-sections{gap:22px;margin-top:22px}
+.vp-sec,.vp-sec-doc{background:#fff;border:1.5px solid #B9CCF5;border-radius:18px;padding:18px;box-shadow:0 8px 22px rgba(8,32,120,.10)}
+.vp-sec-h{display:block;margin:0 0 16px;padding:0 12px 12px 0;border-bottom:2px solid #D7E2FA;border-inline-start:6px solid #BEF23C;line-height:1.45}
+.vp-sec-doc .doc-card{border:0;box-shadow:none;border-radius:0;padding:2px 0 0}
+.vp-sec-desc .vp-desc{margin:0}
+.vp-sec .terms{margin-bottom:14px}
+.vp-sec .vp-heads{margin-top:2px}
+.vp-sec .taught-toggle{margin-top:14px}
+.vp-files{gap:12px}
+@media(max-width:640px){
+ .video-page{padding:12px;border-radius:22px}
+ .vp-head{padding:14px 16px;margin-top:14px}
+ .vp-sections{gap:18px;margin-top:18px}
+ .vp-sec,.vp-sec-doc{padding:16px 14px}
+ .vp-sec-h{margin-bottom:14px}
+}
