@@ -1232,7 +1232,11 @@ body.searching .site-logo{display:block!important;transform:translate(var(--dock
  .hero-words{width:230px!important;top:231px!important}
  .hero .wrap{padding-top:321px!important}
 }
-@media(min-width:861px){.hero-words{top:208px!important}.hero .wrap{padding-top:298px!important}}
+/* Bilal 2027-01-02: planet was overlapping the channel name in the hero
+   (words raised to 208px while the planet ends at ~231px on desktop).
+   Words sit below the planet with a small gap on both sizes. */
+@media(min-width:861px){.hero-words{top:236px!important}.hero .wrap{padding-top:326px!important}}
+@media(max-width:860px){.hero-words{top:129px!important}.hero .wrap{padding-top:212px!important}}
 /* Bilal 2027-01-02: no search bar on the contact tab */
 body.tabbed[data-tab="contact"] .search-bar{display:none!important}
 
