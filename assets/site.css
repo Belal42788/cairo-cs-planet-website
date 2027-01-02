@@ -1233,3 +1233,5 @@ body.searching .site-logo{display:block!important;transform:translate(var(--dock
  .hero .wrap{padding-top:321px!important}
 }
 @media(min-width:861px){.hero-words{top:208px!important}.hero .wrap{padding-top:298px!important}}
+/* Bilal 2027-01-02: no search bar on the contact tab */
+body.tabbed[data-tab="contact"] .search-bar{display:none!important}
