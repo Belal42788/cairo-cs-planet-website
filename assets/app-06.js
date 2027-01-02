@@ -36,7 +36,7 @@ let VIDEO_DESC={};
           else if(Date.now()-t0>3500)res();else setTimeout(chk,80);})();});
       Promise.race([waitLive,new Promise(r=>setTimeout(r,4000))]).then(done,done);
       const sc=document.createElement('script');
-      sc.src='/assets/data/video-slots.js';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
+      sc.src='/assets/data/video-slots.js?v=20270102a';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);
       const sp=document.createElement('script');
       sp.src='/assets/data/video-pdfs.js';sp.onload=done;sp.onerror=done;document.head.appendChild(sp);});
     return slotsPromise;}
@@ -94,7 +94,8 @@ let VIDEO_DESC={};
     const o=byVid[vid];const page=document.getElementById('videoPage');
     if(!o){page.hidden=true;document.body.classList.remove('video-open');return;}
     const pl=DATA.find(d=>d.pid===(pid||o.pid));
-    const docName=o.doc||((pl&&pl.doctors&&pl.doctors[0])?docKey(pl.doctors[0]):'');
+    /* doc===null: explainer deliberately not shown (Bilal 2027-01-02, Khalbs) */
+    const docName=o.doc===null?'':(o.doc||((pl&&pl.doctors&&pl.doctors[0])?docKey(pl.doctors[0]):''));
     /* same doctor card as the doctors section, via doctorCard (app-01) */
     const docCard=docName?('<section class="vp-sec vp-sec-doc"><h3 class="vp-sec-h">اللي بيشرح الفيديو</h3>'+(window.doctorCard?doctorCard(docName):'')+'</section>'):'';
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
