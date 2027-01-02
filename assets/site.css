@@ -1703,3 +1703,55 @@ h1,h2,h3,[id]{scroll-margin-top:150px}
  .hero .wrap{padding-top:170px!important;padding-bottom:28px!important}
  .hero .audience{margin-top:12px!important}
 }
+
+/* Bilal 2027-01-02: desktop felt full of voids with buttons stretched
+   the whole page width. Cause measured at 1920: content capped at
+   1100-1240px (410px empty each side) while inside it inputs/buttons/
+   file rows stretched to 1038-1054px. Desktop only: widen the
+   containers to use the screen, add grid columns so rows are not
+   half-empty, and size buttons/fields to their content. Phone rules
+   untouched. */
+@media(min-width:861px){
+ main{max-width:1680px;padding-inline:32px}
+ .bar-inner{max-width:1680px}
+ .doctors-sec,.doctor-page,body.doctor-open .doctor-page{max-width:1600px}
+ .mat-sec,.subject-page,.video-page{max-width:1440px}
+ .search-slot{width:min(860px,100%)}
+ .search-dock.docked{width:min(860px,calc(100vw - 44px))}
+ .quick-links{max-width:1080px}
+ .grid{grid-template-columns:repeat(3,1fr)}
+ .doc-grid,.doc-page-grid{grid-template-columns:repeat(3,1fr)}
+ .vid-list{grid-template-columns:repeat(3,1fr)}
+ .mat-grid{grid-template-columns:repeat(3,1fr)}
+ .sp-videos{grid-template-columns:repeat(3,1fr)}
+ .live-files .lf-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+ .sp-more-videos,.vp-desc-toggle,.vp-pdf,.vp-transcript,.contact-send{
+  width:fit-content;min-width:300px;padding-inline:40px;margin-inline:auto;display:flex}
+ .vp-top .vp-yt-top{width:fit-content;min-width:320px;padding-inline:36px}
+ .sp-actions{grid-template-columns:repeat(auto-fit,minmax(220px,340px));justify-content:start}
+ /* contact: info column beside the form instead of a narrow column
+    floating in a wide empty page; fields paired label|field */
+ .contact-sec{max-width:1440px;display:grid;grid-template-columns:400px minmax(0,1fr);
+  column-gap:36px;align-items:start}
+ .contact-sec .contact-card{grid-column:2;grid-row:1/7;display:grid;
+  grid-template-columns:210px minmax(0,1fr);column-gap:16px;align-items:center}
+ .contact-sec .contact-card label{grid-column:1;text-align:start}
+ .contact-sec .contact-card input,.contact-sec .contact-card select,
+ .contact-sec .contact-card textarea{grid-column:2;width:100%}
+ .contact-sec .contact-card .contact-send,.contact-sec .contact-card .contact-note{grid-column:1/-1}
+ .contact-sec .gmail-first{max-width:none}
+}
+@media(min-width:1500px){
+ .grid,.vid-list{grid-template-columns:repeat(4,1fr)}
+ .doc-grid,.doc-page-grid{grid-template-columns:repeat(4,1fr)}
+ .mat-grid{grid-template-columns:repeat(4,1fr)}
+ .sp-videos{grid-template-columns:repeat(4,1fr)}
+ .live-files .lf-list{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:861px){
+ .search-bar .search-slot{max-width:860px;width:min(860px,100%)}
+ .search-results{max-width:1100px}
+ .mat-subjects{grid-template-columns:repeat(3,1fr)}
+ .sp-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(min-width:1500px){.mat-subjects{grid-template-columns:repeat(4,1fr)}}
