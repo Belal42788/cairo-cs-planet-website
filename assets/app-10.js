@@ -38,14 +38,19 @@
   results.setAttribute('aria-live','polite');
   bar.after(results);
   const clearBtn=document.createElement('button');
-  clearBtn.type='button';clearBtn.className='search-clear';clearBtn.textContent='امسح البحث';
+  clearBtn.type='button';clearBtn.className='search-clear';clearBtn.textContent='×';clearBtn.setAttribute('aria-label','امسح البحث');clearBtn.title='امسح البحث';
   clearBtn.hidden=true;dock.appendChild(clearBtn);
 
-  let seq=0;
+  let seq=0,preSearch=null;
   async function runSearch(){
     const val=q.value.trim(), my=++seq;
     clearBtn.hidden=!val;
-    if(val.length<2){results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');return;}
+    if(val.length<2){const was=document.body.classList.contains('searching');
+      results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');
+      if(was&&preSearch){const y=preSearch.y;preSearch=null;
+        requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));});}
+      return;}
+    if(!document.body.classList.contains('searching'))preSearch={y:scrollY};
     if(window.ensureVideos)await ensureVideos();
     if(my!==seq)return;
     const pls=(window.DATA||DATA).filter(d=>match(val,d.playlist+' '+d.subject+' '+d.code+' '+aliasOf(d.code)+' '+(d.doctors||[]).join(' ')));
@@ -61,13 +66,15 @@
     const srGrid=(cls,items)=>items?'<div class="sr-grid '+cls+'">'+items+'</div>':'';
     group('الدكاترة',docs.slice(0,8).map(([k,e])=>'<a class="sr-doc" href="#doctor='+encodeURIComponent(k)+'"><img src="'+escH(docPhoto(e.name))+'" alt="" loading="lazy" width="320" height="320"><span>'+escH(typeof titleName==='function'?titleName(e.name):e.name)+'</span></a>').join(''));
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
-    group('قوائم الفيديوهات',srGrid('sr-covers',allPls.slice(0,12).map(d=>'<a class="sr-img" href="#subject='+encodeURIComponent(d.pid)+'" aria-label="قائمة '+escH(d.playlist)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"></a>').join('')));
+    group('قوائم الفيديوهات',allPls.length?'<div class="sr-plist">'+allPls.slice(0,12).map(d=>'<a class="sr-prow" href="#subject='+encodeURIComponent(d.pid)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"><span class="sr-pt"><b>'+escH(d.playlist)+'</b><small>'+escH(d.subject)+(d.code?' · '+escH(d.code):'')+'</small></span></a>').join('')+'</div>':'');
     group('الفيديوهات',srGrid('sr-covers',vids.slice(0,12).map(v=>'<a class="sr-img" href="#video='+v.v+'" aria-label="فيديو '+escH(v.t)+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')));
     group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
       h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
     h+='<div class="sr-group" id="srTranscript" hidden><h3>اتقال في فيديو</h3></div>';
-    results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');window.scrollTo(0,0);
+    const entering=!document.body.classList.contains('searching');
+    results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');
+    if(entering)requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,results.offsetTop-140)));
     if(val.length>=3&&window.__transcriptSearch){
       const res=await window.__transcriptSearch(val,4);
       if(my!==seq||q.value.trim()!==val||!res.length)return;
@@ -84,8 +91,8 @@
   },true);
   q.addEventListener('focus',()=>{if(q.value.trim().length>=2)runSearch();});
   clearBtn.addEventListener('click',()=>{q.value='';runSearch();q.focus();});
-  $('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch();results.scrollIntoView({block:'start'});});
-  results.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){q.value='';clearBtn.hidden=true;results.hidden=true;document.body.classList.remove('searching');}});
+  $('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch();});
+  results.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){q.value='';clearBtn.hidden=true;results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');preSearch=null;}});
 
   /* one search only: hide section searches, keep material year filter */
   const vq=$('#vq');if(vq)vq.closest('.vid-search').hidden=true;
