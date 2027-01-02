@@ -43,8 +43,13 @@ let VIDEOS=[];
     currentTab=tab;window.__currentTab=tab;
     document.body.classList.add('tabbed');document.body.dataset.tab=tab;markActive();
     if(!switching&&restore==null)return;
-    const y=(restore!=null&&restore!=='start')?restore:sectionTop(tab);
-    instantScroll(y);requestAnimationFrame(()=>instantScroll(y));
+    /* Bilal: each tab keeps its own place; first visit starts at its heading.
+       Layout settles after the switch, so first-visit target is recomputed. */
+    const saved=restore==='start'?null:(restore!=null?restore:tabScroll[tab]);
+    if(saved!=null){instantScroll(saved);requestAnimationFrame(()=>instantScroll(saved));return;}
+    instantScroll(sectionTop(tab));
+    requestAnimationFrame(()=>{if(currentTab===tab)instantScroll(sectionTop(tab));
+      setTimeout(()=>{if(currentTab===tab)instantScroll(sectionTop(tab));},140);});
   }
   window.__setTab=setTab;window.__currentTab=currentTab;
   let ticking=false;
@@ -53,7 +58,7 @@ let VIDEOS=[];
   btns.forEach(b=>b.addEventListener('click',()=>{
     const gp=document.getElementById('globalResults');if(gp)gp.hidden=true;
     const tab=b.dataset.nav;
-    if(tab===currentTab){tabScroll[tab]=sectionTop(tab);instantScroll(tabScroll[tab]);return;}
+    if(tab===currentTab)return; /* Bilal: stay where you are */
     history.pushState(null,'','#tab-'+tab);routeDoctor();
   }));
   const initTab=(location.hash.match(/^#tab-(subjects|videos|doctors|material|contact)$/)||location.hash.match(/^#(videos|doctors|material|contact)$/)||[])[1];
@@ -63,7 +68,7 @@ let VIDEOS=[];
   // global search panel on main search
   const q=document.getElementById('q'),dock=document.getElementById('searchDock');
   if(q&&dock){
-    q.placeholder='دوّر في الكل: مادة أو د. أو فيديو أو موضوع…';
+    q.placeholder='دوّر بالمادة أو الدكتور أو الكود…';
     const panel=document.createElement('div');panel.id='globalResults';panel.hidden=true;dock.appendChild(panel);
     let gt;
     function globalSearch(){

@@ -16,7 +16,7 @@
       cnt.textContent='اختار سنتك';
       grid.innerHTML='<div class="mat-years">'+[1,2,3,4].map(yy=>{const ys=MATERIAL.filter(s=>s.year===yy);
         const tgN=ys.reduce((a,s)=>a+(s.telegram||[]).length,0),drN=ys.filter(s=>s.drive_subject_folder).length;
-        return '<button type="button" class="mat-year-card" data-year="'+yy+'"><span class="mat-year-num">'+yy+'</span><span class="mat-year-main"><b>سنة '+names[yy]+'</b><span>'+ys.length+' مادة · تيليجرام '+tgN+' · درايف '+drN+'</span></span><span class="mat-year-arrow" aria-hidden="true">←</span></button>';}).join('')+'</div>';
+        return '<button type="button" class="mat-year-card" data-year="'+yy+'"><span class="mat-year-num">'+yy+'</span><span class="mat-year-main"><b>سنة '+names[yy]+'</b><span class="mat-year-counts"><i>'+ys.length+' مادة</i><i>تيليجرام '+tgN+'</i><i>درايف '+drN+'</i></span></span><span class="mat-year-arrow" aria-hidden="true">←</span></button>';}).join('')+'</div>';
       grid.querySelectorAll('.mat-year-card').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.year;renderMat();}));
       return;
     }
@@ -25,34 +25,43 @@
     cnt.textContent=shown.length+' مادة';
     const norm=c=>String(c||'').replace(/^س/,'CS').replace(/\s/g,'').toUpperCase();
     const pls=typeof DATA!=='undefined'?DATA:[];
-    const link=(label,url,cls)=>'<a class="mat-link '+(cls||'')+'" target="_blank" rel="noopener" href="'+escM(url)+'">'+escM(label)+'</a>';
+    const ICONS={drive:'<svg viewBox="0 0 87.3 78" aria-hidden="true"><path fill="#0066da" d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"/><path fill="#00ac47" d="M43.65 25l-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z"/><path fill="#ea4335" d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"/><path fill="#00832d" d="M43.65 25l13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"/><path fill="#2684fc" d="M59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2l-7.55-13.05z"/><path fill="#ffba00" d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"/></svg>',tg:'<svg viewBox="0 0 448 512" aria-hidden="true"><path d="M446.7 98.6l-67.6 318.8c-5.1 22.5-18.4 28.1-37.3 17.5l-103-75.9-49.7 47.8c-5.5 5.5-10.1 10.1-20.7 10.1l7.4-104.9 190.9-172.5c8.3-7.4-1.8-11.5-12.9-4.1L117.8 284 16.2 252.2c-22.1-6.9-22.5-22.1 4.6-32.7L418.2 66.4c18.4-6.9 34.5 4.1 28.5 32.2z"/></svg>',yt:'<img src="/icons/youtube.svg" alt="" aria-hidden="true">'};
+    /* Bilal: subject row = name + Drive/Telegram/YouTube logos only.
+       One link opens directly; several open a short choice list under the row. */
+    const iconBtn=(kind,label,items)=>{
+      if(!items.length)return '<span class="mat-ic off '+kind+'" aria-hidden="true">'+ICONS[kind]+'</span>';
+      if(items.length===1)return '<a class="mat-ic '+kind+'" target="_blank" rel="noopener" href="'+escM(items[0][1])+'" aria-label="'+escM(label)+'" title="'+escM(label)+'">'+ICONS[kind]+'</a>';
+      return '<button type="button" class="mat-ic '+kind+'" data-choice aria-expanded="false" aria-label="'+escM(label)+' ('+items.length+')" title="'+escM(label)+'">'+ICONS[kind]+'<b>'+items.length+'</b></button>'+
+        '<span class="mat-choice" hidden>'+items.map(it=>'<a target="_blank" rel="noopener" href="'+escM(it[1])+'">'+escM(it[0])+'</a>').join('')+'</span>';
+    };
     const subjectCard=s=>{
       const codes=norm(s.code).split('&');
-      const myPls=pls.filter(d=>norm(d.code).split('&').some(c=>codes.includes(c)));
-      const groups=[];
-      if(myPls.length)groups.push(['قوائم التشغيل',myPls.map(d=>link(d.playlist,'https://www.youtube.com/playlist?list='+d.pid,'yt')).join('')]);
+      const yt=pls.filter(d=>norm(d.code).split('&').some(c=>codes.includes(c)))
+        .map(d=>[d.playlist,'https://www.youtube.com/playlist?list='+d.pid]);
       const dr=[];
-      if(s.drive_subject_folder)dr.push(link('فولدر المادة على Drive',s.drive_subject_folder,'drive'));
-      (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u&&/drive\.google/.test(u))dr.push(link('ملف على Drive',u,'drive'));});
-      if(dr.length)groups.push(['Drive',dr.join('')]);
-      const tg=(s.telegram||[]).map((u,i)=>link('قناة المادة على Telegram'+(s.telegram.length>1?' '+(i+1):''),u.url||u,'tg'));
-      if(tg.length)groups.push(['Telegram',tg.join('')]);
-      const web=(s.direct_files||[]).map(f=>f.url||f).filter(u=>u&&!/drive\.google/.test(u)).map(u=>link('موقع خارجي',u,'web'));
-      if(web.length)groups.push(['مواقع',web.join('')]);
-      return '<article class="mat-subject"><h4>'+escM(s.name)+' <span>'+escM(s.code)+'</span></h4>'+
-        (groups.length?groups.map(g=>'<div class="mat-group"><h5>'+g[0]+'</h5><div class="mat-links">'+g[1]+'</div></div>').join(''):'<p class="sub">لسه مفيش لينكات للمادة دي.</p>')+'</article>';
+      if(s.drive_subject_folder)dr.push(['فولدر المادة',s.drive_subject_folder]);
+      (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u&&/drive\.google/.test(u))dr.push(['ملف إضافي',u]);});
+      const tg=(s.telegram||[]).map((u,i)=>['قناة المادة'+(s.telegram.length>1?' '+(i+1):''),u.url||u]);
+      return '<article class="mat-subject"><div class="mat-row"><span class="mat-sub-name">'+escM(s.name)+'</span><span class="mat-code">'+escM(s.code)+'</span>'+
+        '<span class="mat-ics">'+iconBtn('drive','Drive '+s.name,dr)+iconBtn('tg','Telegram '+s.name,tg)+iconBtn('yt','YouTube '+s.name,yt)+'</span></div></article>';
     };
     const yearBlock=yy=>{
       const ys=shown.filter(s=>s.year===yy); if(!ys.length)return '';
       let extra='';
-      if(yy===1)extra='<article class="mat-subject"><h4>روابط سنة أولى العامة</h4><div class="mat-group"><h5>مواقع</h5><div class="mat-links">'+
-        link('ماتيريال سنة أولى','https://sites.google.com/view/science-first-level/home','web')+
-        link('علومنجي','https://www.3loomangyana.site/','web')+'</div></div></article>';
+      if(yy===1)extra='<article class="mat-subject"><div class="mat-row"><span class="mat-sub-name">روابط سنة أولى العامة</span>'+
+        '<span class="mat-ics"><a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home">ماتيريال سنة أولى</a>'+
+        '<a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://www.3loomangyana.site/">علومنجي</a></span></div></article>';
       return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+ys.map(subjectCard).join('')+extra+'</div></section>';
     };
     let h=(openYear&&!val?'<div class="mat-year-chips">'+[1,2,3,4].map(yy=>'<button type="button" class="mat-chip'+(yy===openYear?' on':'')+'" data-y="'+yy+'">سنة '+names[yy]+'</button>').join('')+'</div>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
     grid.querySelectorAll('.mat-chip').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.y;renderMat();}));
+    grid.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{
+      const panel=b.nextElementSibling,open=panel.hidden;
+      grid.querySelectorAll('.mat-choice').forEach(x=>x.hidden=true);
+      grid.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-expanded','false'));
+      panel.hidden=!open;b.setAttribute('aria-expanded',String(open));
+    }));
   }
   if(q){q.addEventListener('input',renderMat);renderMat();}
   const form=document.getElementById('contactForm');

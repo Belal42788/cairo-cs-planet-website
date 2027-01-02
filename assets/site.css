@@ -1060,3 +1060,67 @@ footer.foot-strip .foot-row{display:flex;align-items:center;justify-content:cent
 footer.foot-strip .foot-logos-row{gap:14px}
 footer.foot-strip .foot-link{width:48px;height:48px}
 footer.foot-strip .foot-link img{height:28px}
+
+/* Bilal 2027-01-02: taller hero, nicer search, no section descriptions, tidier material */
+.hero .wrap{padding-bottom:58px!important}
+.hero h1{line-height:1.55!important}
+.hero .audience{margin-top:22px!important}
+.search-slot{margin-top:30px!important}
+@media(max-width:860px){.hero .wrap{padding-top:140px!important;padding-bottom:46px!important}.hero .audience{margin-top:18px!important}.search-slot{margin-top:24px!important}}
+/* search: one clean pill, navy filter circle, soft shadow */
+.search-dock{background:#fff;border:1.5px solid #dbe4fb!important;border-radius:999px!important;padding:5px!important;gap:6px!important;box-shadow:0 12px 30px rgba(8,32,120,.16)!important}
+.search-dock .searchbox{height:50px!important;border:0!important;border-radius:999px!important;background:transparent!important;padding:0 8px!important}
+.search-dock .searchbox::before{width:22px;height:22px;background:#082078;margin-inline-start:8px}
+.search-dock .searchbox input{font-size:16px;font-weight:700;color:#082078}
+.search-dock .searchbox input::placeholder{color:#7a89b8;font-weight:600}
+.search-dock .searchbox button{display:none!important}
+.search-dock .filter-btn{width:50px!important;height:50px!important;flex:0 0 50px!important;border-radius:50%!important;background:#082078!important;color:#BEF23C!important;border:0!important}
+.search-dock .filter-btn[aria-expanded="true"]{background:#BEF23C!important;color:#082078!important}
+.search-dock:focus-within{border-color:#082078!important;box-shadow:0 0 0 3px rgba(190,242,60,.55),0 12px 30px rgba(8,32,120,.16)!important}
+.search-dock .searchbox:focus-within{outline:none!important}
+/* no description/count line at the top of a list */
+#vidCount,#matCount{display:none!important}
+.videos-sec h2,.doctors-sec h2,.mat-sec h2{margin-bottom:16px!important}
+/* material: year cards 2x2, counts as chips */
+.mat-years{display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important}
+@media(min-width:861px){.mat-years{grid-template-columns:repeat(4,1fr)}}
+.mat-year-card{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:8px!important;min-height:150px!important;padding:20px 10px!important;border-inline-start:1.5px solid #dbe4fb!important;border-top:6px solid #0945C7!important;border-radius:20px!important}
+.mat-year-num{width:56px!important;height:56px!important;font-size:26px!important}
+.mat-year-main{align-items:center!important;gap:8px!important}
+.mat-year-main b{font-size:21px!important}
+.mat-year-counts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mat-year-counts i{font-style:normal;font-size:12.5px;font-weight:800;color:#33477d;background:#eef3ff;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.mat-year-arrow{display:none!important}
+/* material inside a year: one row of year chips, tidy subject cards */
+.mat-year-chips{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important}
+.mat-chip{padding:8px 4px!important;font-size:14.5px!important;white-space:nowrap}
+.mat-year{font-size:22px!important;margin-top:6px!important}
+.mat-subject{padding:18px!important;border-radius:20px!important}
+.mat-subject h4{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #e3ebfd}
+.mat-sub-name{font-size:19px;font-weight:900;color:#082078;overflow-wrap:anywhere}
+.mat-code{flex:0 0 auto;font-size:13px;font-weight:900;color:#082078;background:#BEF23C;border-radius:999px;padding:4px 12px}
+.mat-group{margin:14px 0 0!important}
+.mat-group h5{display:flex;align-items:center;gap:8px;font-size:15px!important;margin-bottom:8px!important}
+.mat-group h5::before{content:"";width:10px;height:10px;border-radius:50%;background:#0945C7;flex:none}
+.mat-links{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+.mat-link{justify-content:flex-start!important;border-radius:14px!important;padding:10px 16px!important;font-size:15px!important;line-height:1.6;overflow-wrap:anywhere}
+
+/* Bilal: material = year, then subject name + 3 logos only */
+html,body{overflow-anchor:none}
+.mat-subjects{gap:10px!important}
+.mat-subject{position:relative;padding:12px 16px!important}
+.mat-row{display:flex;align-items:center;gap:10px;min-height:52px}
+.mat-sub-name{flex:1;min-width:0}
+.mat-ics{display:flex;gap:8px;flex:none}
+.mat-ic{position:relative;width:48px;height:48px;min-height:48px;border-radius:50%;border:1.5px solid #dbe4fb;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none}
+.mat-ic svg{width:26px;height:26px}
+.mat-ic img{width:30px;height:auto;display:block}
+.mat-ic.tg svg path{fill:#229ED9}
+.mat-ic.off{opacity:.22;filter:grayscale(1);cursor:default}
+.mat-ic b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;border-radius:999px;background:#082078;color:#BEF23C;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.mat-ic[aria-expanded="true"]{border-color:#082078;box-shadow:0 0 0 3px rgba(190,242,60,.6)}
+.mat-choice{position:absolute;z-index:30;top:calc(100% - 4px);inset-inline-end:12px;width:min(320px,calc(100vw - 48px));background:#fff;border:1.5px solid #dbe4fb;border-radius:16px;box-shadow:0 18px 40px rgba(8,32,120,.22);padding:8px;display:flex;flex-direction:column;gap:4px}
+.mat-choice[hidden]{display:none!important}
+.mat-choice a{display:flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;background:#f4f7ff;color:#082078;font-weight:800;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+.mat-web{width:auto!important;border-radius:999px!important;padding:0 16px!important;font-weight:900;color:#082078;font-size:14px;white-space:nowrap}
+@media(max-width:420px){.mat-code{display:none}.mat-ic{width:46px;height:46px}}

@@ -32,7 +32,7 @@
   const hero=$('.hero'), slot=$('#searchSlot'), dock=$('#searchDock'), q=$('#q');
   const bar=document.createElement('div');bar.className='search-bar';bar.id='searchBar';
   hero.after(bar); bar.appendChild(slot);
-  q.placeholder='دوّر بالمادة أو الدكتور أو الكود أو كلمة اتقالت…';
+  q.placeholder='دوّر بالمادة أو الدكتور أو الكود…';
   const results=document.createElement('section');
   results.id='searchResults';results.className='search-results';results.hidden=true;
   results.setAttribute('aria-live','polite');
@@ -103,7 +103,7 @@
       const a=e.target.closest('a[data-nav]');if(!a)return;
       e.preventDefault();
       const tab=a.dataset.nav;
-      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){if(window.__setTab)__setTab(tab,'start');return;}
+      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){return;} /* same tab: stay in place */
       try{history.pushState(null,'',TAB[tab][0]);}catch(_){location.hash='tab-'+tab;}
       if(window.__setTab)__setTab(tab,null);
       document.title=TAB[tab][2]+' — Cairo CS Planet';
