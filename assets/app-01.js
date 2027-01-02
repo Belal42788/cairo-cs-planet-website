@@ -129,7 +129,7 @@ function renderDoctors(){
     (e.subjects.size?`<p>${[...e.subjects].map(x=>esc(dispSubject(x))).join(' · ')}</p>`:'')+
     `<p>${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p>`+
     (contactLinks(e.k)||'<div class="contact-icons contact-empty" aria-hidden="true"></div>')+
-    `<a href="#doctor=${encodeURIComponent(e.k)}">${'صفحة الد. وقوائمه'}</a></div></article>`).join('');
+    `<a href="#doctor=${encodeURIComponent(e.k)}">${'صفحة الدكتور وقوائمه'}</a></div></article>`).join('');
   if(!window.__docRouted){window.__docRouted=1;requestAnimationFrame(routeDoctor);}
 }
 renderDoctors();

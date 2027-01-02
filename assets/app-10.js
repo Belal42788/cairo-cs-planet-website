@@ -32,7 +32,7 @@
   const hero=$('.hero'), slot=$('#searchSlot'), dock=$('#searchDock'), q=$('#q');
   const bar=document.createElement('div');bar.className='search-bar';bar.id='searchBar';
   hero.after(bar); bar.appendChild(slot);
-  q.placeholder='دوّر بالمادة أو الد. أو الكود أو كلمة اتقالت…';
+  q.placeholder='دوّر بالمادة أو الدكتور أو الكود أو كلمة اتقالت…';
   const results=document.createElement('section');
   results.id='searchResults';results.className='search-results';results.hidden=true;
   results.setAttribute('aria-live','polite');

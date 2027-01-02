@@ -987,3 +987,14 @@ a,button,select,input{min-height:44px}
 .hero-words{width:170px!important;top:112px!important}
 .hero .wrap{padding-top:185px!important}
 @media(max-width:860px){.site-logo{width:130px!important;left:calc((100vw - 130px)/2)!important}.hero-words{width:130px!important;top:88px!important}.hero .wrap{padding-top:150px!important}}
+
+/* Bilal 2027-01-02: doctor cards + material order */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.doc-card{background:#fff;border:1px solid #dbe4ff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(8,32,120,.12);align-items:center}
+.doc-card h3,.doc-card h3 a{color:#082078}
+.doc-card p{color:#445;margin:4px 0;line-height:1.7}
+.doc-card>div>a:last-child{display:inline-flex;min-height:44px;align-items:center;font-weight:800;color:#0945C7}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mat-grid>*{background:#fff;border:1px solid #dbe4ff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(8,32,120,.08)}
+.mat-tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.mat-tools input,.mat-tools select{min-height:48px;border-radius:14px;padding:0 14px}
