@@ -1786,3 +1786,7 @@ body.doctor-open footer.foot-strip{margin-top:16px!important}
  .mat-code{padding:3px 8px;font-size:12px}
  .mat-sub-name{font-size:16.5px;line-height:1.45}
 }
+/* Bilal 2027-01-02: doctor name on a video card sits at the right
+   (like under a playlist), with a separator line between it and
+   the video title. */
+.vid-meta{align-self:stretch;justify-content:flex-start;border-top:1px solid #E3EBFB;margin:8px 14px 0;padding:8px 0 12px}
