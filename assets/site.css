@@ -991,3 +991,19 @@ footer .slog{margin-bottom:2px}
 .mat-year-main b{color:#082078}
 .mat-year-card .mat-year-main>span{color:#445}
 .mat-year-card .mat-year-arrow{color:#0945C7}
+
+/* material restructure: year > subject > links */
+.mat-subjects{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+@media(min-width:860px){.mat-subjects{grid-template-columns:repeat(2,1fr)}}
+.mat-subject{background:#fff;border:1.5px solid #dbe4ff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(8,32,120,.07)}
+.mat-subject h4{margin:0 0 10px;font-size:18px;color:#082078}
+.mat-subject h4 span{font-size:13px;color:#445;font-weight:800}
+.mat-group{margin:10px 0}
+.mat-group h5{margin:0 0 6px;font-size:14px;color:#0945C7}
+.mat-links{display:flex;flex-wrap:wrap;gap:8px}
+.mat-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #dbe4ff;background:#f4f7ff;color:#082078;text-decoration:none;font-weight:800;font-size:14px}
+.mat-link.yt{border-color:#ffb3b3;background:#fff5f5}
+.mat-link.tg{border-color:#bfe6f7;background:#f0faff}
+.mat-link.drive{border-color:#d8efa8;background:#fafff0}
+.quick-links a.yt-cta{background:#ff0000;border-color:#ff0000;color:#fff}
+.quick-links a.yt-cta span{color:#ffe1e1}

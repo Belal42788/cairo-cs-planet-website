@@ -23,22 +23,32 @@
     const years=openYear&&!val?[openYear]:[1,2,3,4];
     const shown=rows.filter(s=>years.includes(s.year));
     cnt.textContent=shown.length+' مادة';
-    const item=(s,label,url,cls)=>'<a class="mat-item '+(cls||'')+'" target="_blank" rel="noopener" href="'+escM(url)+'"><b>'+escM(s.name)+'</b><span>'+escM(s.code)+' · '+escM(label)+'</span></a>';
+    const norm=c=>String(c||'').replace(/^س/,'CS').replace(/\s/g,'').toUpperCase();
+    const pls=typeof DATA!=='undefined'?DATA:[];
+    const link=(label,url,cls)=>'<a class="mat-link '+(cls||'')+'" target="_blank" rel="noopener" href="'+escM(url)+'">'+escM(label)+'</a>';
+    const subjectCard=s=>{
+      const codes=norm(s.code).split('&');
+      const myPls=pls.filter(d=>norm(d.code).split('&').some(c=>codes.includes(c)));
+      const groups=[];
+      if(myPls.length)groups.push(['قوائم التشغيل',myPls.map(d=>link(d.playlist,'https://www.youtube.com/playlist?list='+d.pid,'yt')).join('')]);
+      const dr=[];
+      if(s.drive_subject_folder)dr.push(link('فولدر المادة على Drive',s.drive_subject_folder,'drive'));
+      (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u&&/drive\.google/.test(u))dr.push(link('ملف على Drive',u,'drive'));});
+      if(dr.length)groups.push(['Drive',dr.join('')]);
+      const tg=(s.telegram||[]).map((u,i)=>link('قناة المادة على Telegram'+(s.telegram.length>1?' '+(i+1):''),u.url||u,'tg'));
+      if(tg.length)groups.push(['Telegram',tg.join('')]);
+      const web=(s.direct_files||[]).map(f=>f.url||f).filter(u=>u&&!/drive\.google/.test(u)).map(u=>link('موقع خارجي',u,'web'));
+      if(web.length)groups.push(['مواقع',web.join('')]);
+      return '<article class="mat-subject"><h4>'+escM(s.name)+' <span>'+escM(s.code)+'</span></h4>'+
+        (groups.length?groups.map(g=>'<div class="mat-group"><h5>'+g[0]+'</h5><div class="mat-links">'+g[1]+'</div></div>').join(''):'<p class="sub">لسه مفيش لينكات للمادة دي.</p>')+'</article>';
+    };
     const yearBlock=yy=>{
       const ys=shown.filter(s=>s.year===yy); if(!ys.length)return '';
-      const tg=[],dr=[],web=[];
-      ys.forEach(s=>{
-        (s.telegram||[]).forEach((u,i)=>tg.push(item(s,'قناة تيليجرام'+(s.telegram.length>1?' '+(i+1):''),u.url||u,'tg')));
-        if(s.drive_subject_folder)dr.push(item(s,'فولدر درايف',s.drive_subject_folder,'drive'));
-        (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(!u)return;
-          if(/drive\.google/.test(u))dr.push(item(s,'ملف درايف',u,'drive'));
-          else web.push(item(s,'موقع خارجي',u,'web'));});
-      });
-      if(yy===1){web.push('<a class="mat-item web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home"><b>ماتيريال سنة أولى</b><span>موقع خارجي</span></a>');
-        web.push('<a class="mat-item web" target="_blank" rel="noopener" href="https://www.3loomangyana.site/"><b>علومنجي</b><span>موقع خارجي</span></a>');}
-      const sec=(t,arr)=>arr.length?'<div class="mat-kind"><h4>'+t+'</h4><div class="mat-items">'+arr.join('')+'</div></div>':'';
-      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3>'+
-        sec('تيليجرام',tg)+sec('درايف',dr)+sec('مواقع وروابط خارجية',web)+'</section>';
+      let extra='';
+      if(yy===1)extra='<article class="mat-subject"><h4>روابط سنة أولى العامة</h4><div class="mat-group"><h5>مواقع</h5><div class="mat-links">'+
+        link('ماتيريال سنة أولى','https://sites.google.com/view/science-first-level/home','web')+
+        link('علومنجي','https://www.3loomangyana.site/','web')+'</div></div></article>';
+      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+ys.map(subjectCard).join('')+extra+'</div></section>';
     };
     let h=(openYear&&!val?'<button type="button" class="mat-back" id="matBack">كل السنين</button>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
