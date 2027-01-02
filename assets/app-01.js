@@ -137,18 +137,28 @@ function routeDoctor(ev){
 }
 addEventListener('hashchange',routeDoctor);
 addEventListener('popstate',routeDoctor); /* tab pushState entries fire popstate, not hashchange */
+/* One doctor card everywhere (Bilal 2027-01-02): doctors section and
+   video page render through this same function, never a lookalike. */
+function doctorCard(k){
+  const e=DOCMAP.get(k)||{name:k,subjects:new Set(),lists:[]};
+  return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
+    `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
+    `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(k)}">${esc(titleName(e.name))}</a></h3>${externalBadge(k)}`+
+    `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
+    `<div class="doc-card-foot">${contactLinks(k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`;
+}
+window.doctorCard=doctorCard;
+/* whole doctor card clickable, contact icons keep their own action */
+document.addEventListener('click',ev=>{
+  if(ev.target.closest('a,button'))return;
+  const c=ev.target.closest&&ev.target.closest('.doc-card');
+  if(c&&c.dataset.href)location.hash=c.dataset.href;
+});
 function renderDoctors(){
   const arr=[...DOCMAP.entries()].map(([k,e])=>({k,...e}))
     .sort((a,b)=>b.lists.length-a.lists.length||dispName(a.name).localeCompare(dispName(b.name),'ar'));
-  document.getElementById('docGrid').innerHTML=arr.map(e=>
-    `<article class="doc-card${EXTERNAL_DOCTORS[e.k]?' ext':''}" data-href="#doctor=${encodeURIComponent(e.k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
-    `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(e.k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
-    `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(e.k)}">${esc(titleName(e.name))}</a></h3>${externalBadge(e.k)}`+
-    `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
-    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
-    `<div class="doc-card-foot">${contactLinks(e.k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(e.k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`).join('');
-  const dg=document.getElementById('docGrid');
-  dg.onclick=ev=>{if(ev.target.closest('a,button'))return;const c=ev.target.closest('.doc-card');if(c&&c.dataset.href)location.hash=c.dataset.href;};
+  document.getElementById('docGrid').innerHTML=arr.map(e=>doctorCard(e.k)).join('');
   if(!window.__docRouted){window.__docRouted=1;requestAnimationFrame(routeDoctor);}
 }
 renderDoctors();

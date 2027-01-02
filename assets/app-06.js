@@ -95,7 +95,8 @@ let VIDEO_DESC={};
     if(!o){page.hidden=true;document.body.classList.remove('video-open');return;}
     const pl=DATA.find(d=>d.pid===(pid||o.pid));
     const docName=o.doc||((pl&&pl.doctors&&pl.doctors[0])?docKey(pl.doctors[0]):'');
-    const docCard=docName?('<section class="vp-sec vp-sec-doc"><h3 class="vp-sec-h">اللي بيشرح الفيديو</h3><div class="vp-doc"><a class="vp-doc-main" href="#doctor='+encodeURIComponent(docName)+'">'+docAva(docName)+'<span class="vp-doc-text"><span class="vp-doc-name">'+esc(titleName(docName))+'</span><span class="vp-doc-sub">'+(o.s?esc(o.s):'')+'</span></span></a>'+(contactLinks(docName)||'')+'</div></section>'):'';
+    /* same doctor card as the doctors section, via doctorCard (app-01) */
+    const docCard=docName?('<section class="vp-sec vp-sec-doc"><h3 class="vp-sec-h">اللي بيشرح الفيديو</h3>'+(window.doctorCard?doctorCard(docName):'')+'</section>'):'';
     const descText=(typeof VIDEO_DESC!=='undefined'&&VIDEO_DESC[o.v])||'';
     const descHtml=descText?('<section class="vp-sec vp-sec-desc"><h3 class="vp-sec-h">وصف الفيديو</h3><div class="vp-desc"><p class="vp-desc-body clamped" id="vpDescBody">'+esc(descText).replace(/(https?:\/\/[^\s]+)/g,'<a target="_blank" rel="noopener" href="$1">$1</a>')+'</p><button type="button" class="vp-desc-toggle" id="vpDescToggle" aria-expanded="false">عرض الوصف كامل</button></div></section>'):'';
     const ytUrl='https://www.youtube.com/watch?v='+o.v+(pid?'&list='+encodeURIComponent(pid):'');

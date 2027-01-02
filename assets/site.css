@@ -1360,3 +1360,8 @@ body.doctor-open .doctor-page{max-width:1100px;margin:16px auto 34px;padding:0 1
  .quick-links a{width:100%}
  .sp-vid,.card,.doc-card{width:100%}
 }
+
+/* Bilal 2027-01-02: video-page doctor is the standard .doc-card;
+   its section wrapper must not box it in a second card. */
+.vp-sec-doc{background:transparent;border:0;padding:0}
+.vp-sec-doc .doc-card{width:100%;box-sizing:border-box}
