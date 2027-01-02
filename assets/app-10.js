@@ -130,16 +130,6 @@
   const initTab=Object.keys(TAB).find(k=>TAB[k][0]===location.pathname);
   if(initTab)document.title=TAB[initTab][2]+' — Cairo CS Planet';
 
-  /* section heading + contact entry in footer */
-  const foot=$('footer');
-  if(foot&&!foot.querySelector('.foot-nav')){
-    const fn=document.createElement('nav');fn.className='foot-nav';fn.setAttribute('aria-label','أقسام الموقع');
-    fn.innerHTML=Object.values(TAB).map(([href,label])=>'<a href="'+href+'">'+label+'</a>').join('')+'<a href="/contact">تواصل واقترح إضافة</a>';
-    foot.appendChild(fn);
-    const upd=document.createElement('p');upd.className='foot-updated';
-    upd.textContent='قوائم الفيديوهات بتتزامن مع القناة كل يوم.';
-    foot.appendChild(upd);
-  }
 
   /* ticker stays moving; no stop button (Bilal 2027-01-01) */
   const ticker=$('.ticker');

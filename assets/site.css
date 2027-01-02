@@ -998,3 +998,16 @@ a,button,select,input{min-height:44px}
 .mat-grid>*{background:#fff;border:1px solid #dbe4ff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(8,32,120,.08)}
 .mat-tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
 .mat-tools input,.mat-tools select{min-height:48px;border-radius:14px;padding:0 14px}
+
+/* Bilal 2027-01-02: important links visible up top, short footer */
+.quick-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto 4px;max-width:760px;padding:0 12px}
+.quick-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-weight:900;font-size:14.5px}
+.quick-links a:active{background:#BEF23C;color:#082078}
+footer{padding-bottom:110px}
+/* Bilal 2027-01-02: desktop gets the same section nav, fixed on top */
+@media(min-width:861px){
+.bottom-nav{display:grid!important;top:12px;bottom:auto;max-width:640px;height:60px;background:#082078;border-radius:22px;box-shadow:0 14px 34px rgba(8,32,120,.38)}
+body{padding-top:84px}
+footer{padding-bottom:40px}
+}
+@media(min-width:861px){.site-logo{top:92px!important}.hero{padding-top:150px}}
