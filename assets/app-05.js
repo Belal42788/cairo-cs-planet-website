@@ -58,7 +58,7 @@ let VIDEOS=[];
   window.__setTab=setTab;window.__currentTab=currentTab;
   let ticking=false;
   addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{
-    ticking=false;if(!detailOpen()&&Date.now()>=suppressUntil)tabScroll[currentTab]=scrollY;});},{passive:true});
+    ticking=false;if(!detailOpen()&&!document.body.classList.contains('searching')&&Date.now()>=suppressUntil)tabScroll[currentTab]=scrollY;});},{passive:true});
   btns.forEach(b=>b.addEventListener('click',()=>{
     const gp=document.getElementById('globalResults');if(gp)gp.hidden=true;
     const tab=b.dataset.nav;

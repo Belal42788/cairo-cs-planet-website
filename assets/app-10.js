@@ -67,7 +67,10 @@
     group('الدكاترة',docs.slice(0,8).map(([k,e])=>'<a class="sr-doc" href="#doctor='+encodeURIComponent(k)+'"><img src="'+escH(docPhoto(e.name))+'" alt="" loading="lazy" width="320" height="320"><span>'+escH(typeof titleName==='function'?titleName(e.name):e.name)+'</span></a>').join(''));
     const allPls=[...new Map([...pls,...docPls].map(d=>[d.pid,d])).values()];
     group('قوائم الفيديوهات',allPls.length?'<div class="sr-plist">'+allPls.slice(0,12).map(d=>'<a class="sr-prow" href="#subject='+encodeURIComponent(d.pid)+'"><img src="'+escH(d.img)+'" alt="" loading="lazy" width="1280" height="720"><span class="sr-pt"><b>'+escH(d.playlist)+'</b><small>'+escH(d.subject)+(d.code?' · '+escH(d.code):'')+'</small></span></a>').join('')+'</div>':'');
-    group('الفيديوهات',srGrid('sr-covers',vids.slice(0,12).map(v=>'<a class="sr-img" href="#video='+v.v+'" aria-label="فيديو '+escH(v.t)+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')));
+    /* Bilal 2027-01-02: videos in search look exactly like playlists —
+       one row each: thumbnail, title, subject under it. */
+    const shownVids=vids.slice(0,12);
+    group('الفيديوهات',shownVids.length?'<div class="sr-plist">'+shownVids.map(v=>'<a class="sr-prow" href="#video='+v.v+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="sr-pt"><b>'+escH(v.t)+'</b><small>'+escH(v.s)+'</small></span></a>').join('')+'</div>':'');
     group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
       h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
@@ -79,7 +82,17 @@
       const res=await window.__transcriptSearch(val,4);
       if(my!==seq||q.value.trim()!==val||!res.length)return;
       const g=$('#srTranscript');if(!g)return;
-      g.innerHTML='<h3>اتقال في فيديو</h3><div class="sr-grid sr-covers">'+res.map(r=>'<a class="sr-img" href="#video='+r.vid+'" aria-label="فيديو '+escH(r.title)+(r.snip?' — '+escH(r.snip):'')+'"><img src="https://i.ytimg.com/vi/'+r.vid+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></a>').join('')+'</div>';
+      /* same row shape as playlists/videos, plus the spoken words as a
+         quote under the title with the searched word highlighted;
+         skip videos already shown in the videos group above */
+      const seen=new Set(shownVids.map(v=>v.v));
+      const hits=res.filter(r=>!seen.has(r.vid));
+      if(!hits.length)return;
+      const hi=s=>{let out=escH(s);val.split(/\s+/).filter(w=>w.length>=2).forEach(w=>{
+        out=out.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');});return out;};
+      g.innerHTML='<h3>اتقال في فيديو</h3><div class="sr-plist">'+hits.map(r=>{
+        const meta=(window.VIDEOS||[]).find(v=>v.v===r.vid);
+        return '<a class="sr-prow" href="#video='+r.vid+'"><img src="https://i.ytimg.com/vi/'+r.vid+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="sr-pt"><b>'+escH(r.title)+'</b>'+(meta?'<small>'+escH(meta.s)+'</small>':'')+(r.snip?'<span class="sr-snip">«'+hi(r.snip.replace(/^…|…$/g,''))+'»</span>':'')+'</span></a>';}).join('')+'</div>';
       g.hidden=false;
       const em=results.querySelector('.sr-empty');if(em)em.remove();
     }
@@ -102,6 +115,18 @@
   /* --- bottom nav: equal links with icons, active tap keeps place --- */
   const TAB={subjects:['/playlists','القوائم','قوائم الفيديوهات'],doctors:['/doctors','الدكاترة','الدكاترة والمعيدون'],videos:['/videos','الفيديوهات','الفيديوهات'],material:['/material','الماتيريال','الماتيريال'],contact:['/contact','تواصل','تواصل معانا وانضم إلينا']};
   const ICON={subjects:'M4 6h16M4 12h16M4 18h10',doctors:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-4 4-6 7-6s6 2 7 6',videos:'M5 5h14v14H5zM10 9l5 3-5 3z',material:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',contact:'M4 6h16v12H4zM4 7l8 6 8-6'};
+  /* Bilal 2027-01-02: tapping a bottom tab while searching leaves the
+     search behind — query cleared, results gone — and lands on that tab
+     at the place it remembers. Same tab: back to where you were. */
+  function exitSearch(){
+    if(!document.body.classList.contains('searching')&&!q.value)return false;
+    seq++;clearTimeout(deb);
+    const y=preSearch?preSearch.y:null;preSearch=null;
+    q.value='';clearBtn.hidden=true;results.hidden=true;results.innerHTML='';
+    document.body.classList.remove('searching');
+    if(y!=null)window.scrollTo({top:y,left:0,behavior:'instant'}); /* so the tab keeps its real place */
+    return true;
+  }
   const nav=$('.bottom-nav');
   if(nav){
     nav.innerHTML=Object.entries(TAB).map(([k,[href,label]])=>
@@ -110,7 +135,8 @@
       const a=e.target.closest('a[data-nav]');if(!a)return;
       e.preventDefault();
       const tab=a.dataset.nav;
-      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){return;} /* same tab: stay in place */
+      const wasSearching=exitSearch();
+      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){syncNav();return;} /* same tab: stay in place (search exit already restored it) */
       try{history.pushState(null,'',TAB[tab][0]);}catch(_){location.hash='tab-'+tab;}
       if(window.__setTab)__setTab(tab,null);
       document.title=TAB[tab][2]+' — Cairo CS Planet';
@@ -125,6 +151,7 @@
     });
   }
   addEventListener('popstate',()=>{
+    exitSearch();
     const p=location.pathname;
     const tab=Object.keys(TAB).find(k=>TAB[k][0]===p);
     if(tab&&window.__setTab){__setTab(tab,null);document.title=TAB[tab][2]+' — Cairo CS Planet';}

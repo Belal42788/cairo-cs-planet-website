@@ -332,7 +332,7 @@ if(location.protocol!=='file:'){
     if(!w||!h)return;
     const left=parseFloat(cs.left)||0, top=parseFloat(cs.top)||0;
     const mobile=innerWidth<=860;
-    const targetW=mobile?48:64, targetLeft=mobile?12:18;
+    const targetW=mobile?62:80, targetLeft=mobile?14:18;
     const scale=targetW/w;
     const targetTop=(bar.offsetHeight-h*scale)/2;
     logo.style.setProperty('--dock-x',(targetLeft-left)+'px');

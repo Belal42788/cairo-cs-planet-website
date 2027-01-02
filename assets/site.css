@@ -1211,3 +1211,25 @@ body.searching .site-logo{display:block!important;transform:translate(var(--dock
 .searchbox input[type="search"]::-webkit-search-cancel-button,
 .searchbox input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sr-pt b,.sr-pt small{unicode-bidi:isolate}
+/* Bilal 2027-01-02: «اتقال في فيديو» quote under the video title */
+.sr-snip{font-size:14px;line-height:1.75;font-weight:600;color:#33477f;unicode-bidi:isolate;overflow-wrap:anywhere}
+.sr-snip mark{background:#BEF23C;color:#082078;padding:0 3px;border-radius:4px}
+/* Bilal 2027-01-02: logo, channel name and slogan were small — bigger
+   in the hero, and a bigger planet + slogan in the header bar too. */
+.site-logo{width:248px!important;left:calc((100vw - 248px)/2)!important;top:16px!important}
+.hero-words{width:248px!important;top:161px!important}
+.hero .wrap{padding-top:262px!important}
+.bar-slogan-side{font-size:23px!important}
+.bar-inner{padding-left:118px!important}
+@media(max-width:860px){
+ .site-logo{width:196px!important;left:calc((100vw - 196px)/2)!important;top:10px!important}
+ .hero-words{width:196px!important;top:125px!important}
+ .hero .wrap{padding-top:208px!important}
+ .bar-inner{padding-left:92px!important}
+}
+@media(min-width:861px){
+ .site-logo{width:230px!important;left:calc((100vw - 230px)/2)!important;top:96px!important}
+ .hero-words{width:230px!important;top:231px!important}
+ .hero .wrap{padding-top:321px!important}
+}
+@media(min-width:861px){.hero-words{top:208px!important}.hero .wrap{padding-top:298px!important}}
