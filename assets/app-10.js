@@ -172,6 +172,24 @@
       syncNav();
     });
   }
+  /* Bilal 2027-01-02: the logo goes home from anywhere. It used to be
+     href="#top", which only scrolled up — inside a transcript the
+     router re-opened the transcript and the page never left. */
+  const siteLogo=document.getElementById('siteLogo');
+  if(siteLogo)siteLogo.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; /* new tab etc. */
+    e.preventDefault();
+    exitSearch();
+    ['videoPage','subjectPage','doctorPage','transcriptPage'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.innerHTML='';}});
+    document.body.classList.remove('video-open','subject-open','doctor-open','transcript-open');
+    try{history.pushState(null,'','/');}catch(_){}
+    /* let the routers close the detail page and forget its hash, so
+       Back returns to it and re-opening it later still works */
+    dispatchEvent(new PopStateEvent('popstate'));
+    if(window.__setTab)__setTab('subjects','start');
+    document.title='Cairo CS Planet — علم يُنتفع به';
+    syncNav();
+  });
   function syncNav(){
     $$('.bottom-nav a').forEach(a=>{
       const on=a.dataset.nav===window.__currentTab;
