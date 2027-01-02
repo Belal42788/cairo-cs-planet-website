@@ -35,10 +35,6 @@ let VIDEO_DESC={};
         (restHeads.length?'<ul class="vp-heads">'+restHeads.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'+
         '<button type="button" class="taught-toggle" aria-expanded="false">'+btnLabel+'</button>';}
     return h;}
-  function wireToggles(root){root.querySelectorAll('.taught-toggle').forEach(b=>{b.onclick=function(){
-    const rest=b.previousElementSibling;const open=rest.classList.contains('peek');rest.classList.toggle('peek',!open);
-    b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));};
-    b.dataset.label=b.textContent;});}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.taught-toggle');if(!b||b.dataset.wired)return;
     const rest=b.previousElementSibling;if(!rest)return;const open=rest.classList.contains('peek');rest.classList.toggle('peek',!open);
     if(!b.dataset.label)b.dataset.label=b.textContent;
