@@ -136,10 +136,6 @@ footer p{font-size:14.5px;line-height:1.9;max-width:680px;margin:0 auto;font-wei
 .filter-btn svg{width:22px;height:22px;display:block}
 .filter-btn:active{transform:scale(.96)}
 .filter-btn[aria-expanded="true"]{background:var(--lime,#BEF23C);color:#082078;border-color:var(--lime,#BEF23C)}
-.filter-btn.has-active::after{content:"";position:absolute;top:6px;inset-inline-end:6px;
- width:9px;height:9px;border-radius:50%;background:var(--lime,#BEF23C);
- box-shadow:0 0 0 2px rgba(6,24,92,.9)}
-.filter-btn[aria-expanded="true"].has-active::after{background:#082078;box-shadow:0 0 0 2px var(--lime,#BEF23C)}
 .filters{position:absolute;top:100%;left:0;right:0;display:flex;gap:8px;justify-content:center;
  padding:10px 14px 14px;background:var(--bar-bg);border-bottom:var(--bar-line,1px solid transparent);
  box-shadow:0 18px 30px rgba(4,16,64,.35);

@@ -57,7 +57,7 @@ let VIDEOS=[];
   // global search panel on main search
   const q=document.getElementById('q'),dock=document.getElementById('searchDock');
   if(q&&dock){
-    q.placeholder='دوّر في الكل: مادة أو دكتور أو فيديو أو موضوع…';
+    q.placeholder='دوّر في الكل: مادة أو د. أو فيديو أو موضوع…';
     const panel=document.createElement('div');panel.id='globalResults';panel.hidden=true;dock.appendChild(panel);
     let gt;
     function globalSearch(){
@@ -68,7 +68,7 @@ let VIDEOS=[];
       const vids=VIDEOS.filter(v=>match(val,v.t+' '+v.s+' '+v.k)).slice(0,6);
       let h='';
       pls.forEach(d=>{h+='<button type="button" class="gr-item" data-pid="'+esc2(d.pid)+'"><span class="gr-badge">قائمة فيديوهات</span><span class="gr-t">'+esc2(d.subject)+' — '+esc2(d.playlist)+'</span></button>';});
-      docs.forEach(([k,e])=>{h+='<button type="button" class="gr-item" data-doc="'+esc2(k)+'"><span class="gr-badge doc">دكتور</span><span class="gr-t">'+esc2(typeof dispName==='function'?dispName(e.name):e.name)+'</span></button>';});
+      docs.forEach(([k,e])=>{h+='<button type="button" class="gr-item" data-doc="'+esc2(k)+'"><span class="gr-badge doc">د.</span><span class="gr-t">'+esc2(typeof dispName==='function'?dispName(e.name):e.name)+'</span></button>';});
       vids.forEach(v=>{h+='<a class="gr-item" href="#video='+v.v+'"><span class="gr-badge vid">فيديو</span><span class="gr-t">'+esc2(v.t)+'</span></a>';});
       panel.innerHTML=h||'<div class="gr-item"><span class="gr-t">مش لاقيين حاجة بالكلمة دي في القوائم والدكاترة والفيديوهات.</span></div>';
       panel.classList.toggle('up',dock.getBoundingClientRect().bottom>innerHeight-320);panel.hidden=false;

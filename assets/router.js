@@ -32,7 +32,7 @@
   // entry via a real path: seed the internal hash before the app boots
   if (!location.hash) {
     var h = hashForPath(location.pathname);
-    if (h) history.replaceState(null, '', location.pathname + h);
+    if (h) try{history.replaceState(null, '', location.pathname + h);}catch(_){}
   }
   // keep visible path canonical as the app navigates by hash
   function sync() {
@@ -41,7 +41,7 @@
     if (!location.hash && hashForPath(location.pathname)) return;
     var p = pathForHash(location.hash);
     if (p && p !== location.pathname) {
-      history.replaceState(null, '', p);
+      try{history.replaceState(null, '', p);}catch(_){}
     }
   }
   window.addEventListener('hashchange', sync);
