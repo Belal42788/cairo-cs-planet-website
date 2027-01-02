@@ -103,7 +103,7 @@
       const a=e.target.closest('a[data-nav]');if(!a)return;
       e.preventDefault();
       const tab=a.dataset.nav;
-      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/))return;
+      if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){if(window.__setTab)__setTab(tab,'start');return;}
       try{history.pushState(null,'',TAB[tab][0]);}catch(_){location.hash='tab-'+tab;}
       if(window.__setTab)__setTab(tab,null);
       document.title=TAB[tab][2]+' — Cairo CS Planet';

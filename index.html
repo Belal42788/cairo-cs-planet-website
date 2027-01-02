@@ -117,10 +117,18 @@
 </section>
 <section class="contact-sec" id="contact">
   <h2>تواصل معانا أو اقترح إضافة</h2>
-  <p class="contact-note">عندك ماتيريال أو فيديو يفيد الطلاب؟ ابعته هنا وهنراجعه الأول قبل ما ينزل على الموقع، مفيش نشر مباشر. وتقدر كمان تطلب تكون أدمن معانا وتساعد في إضافة المحتوى.</p>
+  <a class="gmail-first" href="mailto:Cairosciencecomputerscience@gmail.com"><img src="/icons/gmail.png" alt="" aria-hidden="true"><span><b>ابعت على Gmail</b><small>Cairosciencecomputerscience@gmail.com</small></span></a>
+  <p class="contact-note">عندك ماتيريال أو فيديو يفيد الطلاب؟ ابعته وهنراجعه الأول قبل ما ينزل على الموقع، مفيش نشر مباشر.</p>
+  <p class="contact-note join-note"><b>عايز تنضم إلى فريقنا؟</b> اختار «انضم إلى فريقنا» واكتب تفاصيل عنك: كليتك، وسنتك الدراسية، وجامعتك.</p>
   <form class="contact-card" id="contactForm">
     <label for="cfType">نوع الطلب</label>
     <select id="cfType"><option>اقتراح ماتيريال</option><option>اقتراح فيديو</option><option>طلب أكون أدمن</option><option>انضم إلى فريقنا</option><option>رسالة أو ملاحظة</option></select>
+    <label for="cfCollege">كليتك</label>
+    <input id="cfCollege" placeholder="مثال: كلية العلوم">
+    <label for="cfUniversity">جامعتك</label>
+    <input id="cfUniversity" placeholder="مثال: جامعة القاهرة">
+    <label for="cfYear">سنتك الدراسية</label>
+    <input id="cfYear" placeholder="مثال: سنة تالتة">
     <label for="cfSubject">المادة أو الموضوع</label>
     <input id="cfSubject" required placeholder="مثال: Data Structures سنة تانية">
     <label for="cfLink">اللينك</label>
@@ -138,8 +146,10 @@
 <footer class="foot-strip">
   <span class="slog">علم يُنتفع به</span>
   <a class="foot-join" href="#contact">انضم إلى فريقنا</a>
-  <a class="foot-link" href="https://www.youtube.com/@CairoscienceComputerscience" target="_blank" rel="noopener" aria-label="قناة يوتيوب"><img src="/icons/youtube.svg" alt="" aria-hidden="true"><span>يوتيوب</span></a>
-  <a class="foot-link" href="mailto:Cairosciencecomputerscience@gmail.com" aria-label="ابعت إيميل لحساب Cairo CS Planet"><img src="/icons/gmail.png" alt="" aria-hidden="true"><span>Cairo CS Planet</span></a>
+  <div class="foot-logos-row">
+    <a class="foot-link" href="https://www.youtube.com/@CairoscienceComputerscience" target="_blank" rel="noopener" aria-label="قناة يوتيوب"><img src="/icons/youtube.svg" alt="" aria-hidden="true"></a>
+    <a class="foot-link" href="mailto:Cairosciencecomputerscience@gmail.com" aria-label="ابعت إيميل لحساب Cairo CS Planet على Gmail"><img src="/icons/gmail.png" alt="" aria-hidden="true"></a>
+  </div>
 </footer>
 
 <script src="/assets/app-01.js"></script>

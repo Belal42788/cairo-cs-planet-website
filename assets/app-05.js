@@ -30,7 +30,9 @@ let VIDEOS=[];
   const tabScroll={};let currentTab='subjects';
   const detailOpen=()=>/doctor-open|subject-open|video-open|transcript-open/.test(document.body.className);
   const sectionTop=id=>{const t=document.getElementById(id);if(!t)return 0;
-    return Math.max(0,Math.round(t.getBoundingClientRect().top+scrollY-154));};
+    const bar=document.getElementById('topbar'),sb=document.getElementById('searchBar');
+    const off=(bar?bar.offsetHeight:60)+(sb?sb.offsetHeight:84)+18;
+    return Math.max(0,Math.round(t.getBoundingClientRect().top+scrollY-off));};
   function markActive(){btns.forEach(x=>{const on=x.dataset.nav===currentTab;
     x.classList.toggle('active',on);
     if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});}
@@ -41,7 +43,7 @@ let VIDEOS=[];
     currentTab=tab;window.__currentTab=tab;
     document.body.classList.add('tabbed');document.body.dataset.tab=tab;markActive();
     if(!switching&&restore==null)return;
-    const y=restore!=null?restore:(tabScroll[tab]!=null?tabScroll[tab]:sectionTop(tab));
+    const y=(restore!=null&&restore!=='start')?restore:sectionTop(tab);
     instantScroll(y);requestAnimationFrame(()=>instantScroll(y));
   }
   window.__setTab=setTab;window.__currentTab=currentTab;

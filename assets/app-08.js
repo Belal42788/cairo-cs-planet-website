@@ -60,8 +60,8 @@
     e.preventDefault();
     const t=document.getElementById('cfType').value,su=document.getElementById('cfSubject').value,
           li=document.getElementById('cfLink').value,de=document.getElementById('cfDesc').value,
-          na=document.getElementById('cfName').value;
-    const body='النوع: '+t+'\nالمادة/الموضوع: '+su+'\nاللينك: '+li+'\nالوصف: '+de+'\nالاسم/التواصل: '+na+'\n\n(اقتراح للمراجعة قبل النشر على موقع Cairo CS Planet)';
+          na=document.getElementById('cfName').value,co=document.getElementById('cfCollege').value,un=document.getElementById('cfUniversity').value,yr=document.getElementById('cfYear').value;
+    const body='النوع: '+t+'\nالمادة/الموضوع: '+su+'\nاللينك: '+li+'\nالوصف: '+de+'\nالكلية: '+co+'\nالجامعة: '+un+'\nالسنة الدراسية: '+yr+'\nالاسم/التواصل: '+na+'\n\n(اقتراح للمراجعة قبل النشر على موقع Cairo CS Planet)';
     location.href='mailto:Cairosciencecomputerscience@gmail.com?subject='+encodeURIComponent(t+': '+su)+'&body='+encodeURIComponent(body);
   });
   // doctor achievement panel, injected after head panel
