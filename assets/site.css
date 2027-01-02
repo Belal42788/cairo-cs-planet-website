@@ -1945,3 +1945,9 @@ body.tabbed:not([data-tab="subjects"]) .playlists-sec{padding-top:18px}
 .vp-yt-fallback{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#3D5A9E;font-weight:700;font-size:14px;text-decoration:underline}
 @media(min-width:861px){.vp-top .vp-player{max-width:none;margin:0}}
 @media(prefers-reduced-motion:reduce){.vp-play-icon{transition:none}}
+
+/* Bilal 2027-01-02: playlists page had no side margins at all — cards
+   and the count sat flush against the screen edges. Same container
+   as the subjects home page: 30px sides on phone, 56px on desktop. */
+.playlists-sec{max-width:1680px;width:100%;margin:0 auto;padding:18px 56px 70px}
+@media(max-width:860px){.playlists-sec{padding-inline:30px}}
