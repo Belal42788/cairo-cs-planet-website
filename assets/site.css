@@ -1675,3 +1675,31 @@ body.transcript-open .quick-links{display:none!important}
 .contact-intro{color:#33477d;font-weight:700;line-height:1.9;max-width:720px;margin:0 0 16px}
 html{background:#082078}
 footer.foot-strip{background:linear-gradient(180deg,#0a2a8a,#082078)!important}
+
+/* UI skills audit 2027-01-02 (web-design-guidelines + ui-ux-pro-max +
+   frontend-ui-engineering): touch targets 44, visible focus contrast,
+   text contrast, tap highlight, anchor offset under sticky header. */
+.card-doc,.vid-doc-chip,.sr-mat-links a{min-height:44px}
+.doc-card .contact-icons a,.sp-doc .contact-icons a{position:relative}
+.doc-card .contact-icons a::after,.sp-doc .contact-icons a::after{content:"";position:absolute;inset:-4px}
+@media(min-width:861px){.bottom-nav{height:54px!important}.bottom-nav a,.bottom-nav button{min-height:44px!important;height:44px!important}}
+.sr-img:focus-visible,.sr-doc:focus-visible,.vid-row:focus-visible,.sr-prow:focus-visible,.vid-main:focus-visible,.tg-items a:focus-visible,.contact-icons a:focus-visible{outline:3px solid #082078;outline-offset:2px}
+.quick-links a.yt-cta{background:#e60000;border-color:#e60000}
+html{-webkit-tap-highlight-color:transparent}
+h1,h2,h3,[id]{scroll-margin-top:150px}
+
+/* Bilal 2027-01-02: shrink/shorten the hero so the search bar shows
+   fully under it. Logo and words smaller, tighter spacing; the small
+   gap between planet and channel name is kept. */
+@media(min-width:861px){
+ .site-logo{width:190px!important;left:calc((100vw - 190px)/2)!important;top:82px!important}
+ .hero-words{width:190px!important;top:198px!important}
+ .hero .wrap{padding-top:272px!important;padding-bottom:32px!important}
+ .hero .audience{margin-top:14px!important}
+}
+@media(max-width:860px){
+ .site-logo{width:164px!important;left:calc((100vw - 164px)/2)!important;top:8px!important}
+ .hero-words{width:164px!important;top:108px!important}
+ .hero .wrap{padding-top:170px!important;padding-bottom:28px!important}
+ .hero .audience{margin-top:12px!important}
+}

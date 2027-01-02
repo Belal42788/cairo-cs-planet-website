@@ -28,7 +28,7 @@
 <script src="/assets/router.js?v=20270102a"></script>
 <link rel="preload" href="/assets/cairo.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{background:#082078}body{margin:0;background:#fff;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}.hero{background:linear-gradient(180deg,#082078,#0945C7);min-height:465px}@media(min-width:861px){.hero{min-height:560px}}</style>
-<link rel="stylesheet" href="/assets/site.css?v=20270102z8">
+<link rel="stylesheet" href="/assets/site.css?v=20270102z9">
 
 
 
@@ -122,21 +122,21 @@
   <p class="contact-note join-note"><b>عايز تنضم إلى فريقنا؟</b> اختار «انضم إلى فريقنا» واكتب تفاصيل عنك: كليتك، وسنتك الدراسية، وجامعتك.</p>
   <form class="contact-card" id="contactForm">
     <label for="cfType">نوع الطلب</label>
-    <select id="cfType"><option>اقتراح ماتيريال</option><option>اقتراح فيديو</option><option>طلب أكون أدمن</option><option>انضم إلى فريقنا</option><option>رسالة أو ملاحظة</option></select>
+    <select id="cfType" name="type"><option>اقتراح ماتيريال</option><option>اقتراح فيديو</option><option>طلب أكون أدمن</option><option>انضم إلى فريقنا</option><option>رسالة أو ملاحظة</option></select>
     <label for="cfCollege">كليتك</label>
-    <input id="cfCollege" placeholder="مثال: كلية العلوم">
+    <input id="cfCollege" name="college" autocomplete="organization" placeholder="مثال: كلية العلوم">
     <label for="cfUniversity">جامعتك</label>
-    <input id="cfUniversity" placeholder="مثال: جامعة القاهرة">
+    <input id="cfUniversity" name="university" autocomplete="organization" placeholder="مثال: جامعة القاهرة">
     <label for="cfYear">سنتك الدراسية</label>
-    <input id="cfYear" placeholder="مثال: سنة تالتة">
+    <input id="cfYear" name="year" autocomplete="off" placeholder="مثال: سنة تالتة">
     <label for="cfSubject">المادة أو الموضوع</label>
-    <input id="cfSubject" required placeholder="مثال: Data Structures سنة تانية">
+    <input id="cfSubject" name="subject" autocomplete="off" required placeholder="مثال: Data Structures سنة تانية">
     <label for="cfLink">اللينك</label>
-    <input id="cfLink" type="url" placeholder="لينك الدرايف أو الفيديو">
+    <input id="cfLink" name="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="لينك الدرايف أو الفيديو">
     <label for="cfDesc">وصف قصير</label>
-    <textarea id="cfDesc" required placeholder="إيه ده ويفيد مين؟"></textarea>
+    <textarea id="cfDesc" name="description" required placeholder="إيه ده ويفيد مين؟"></textarea>
     <label for="cfName">اسمك ووسيلة تواصل (اختياري)</label>
-    <input id="cfName" placeholder="الاسم / إيميل أو واتساب">
+    <input id="cfName" name="name" autocomplete="name" placeholder="الاسم / إيميل أو واتساب">
     <button class="contact-send" type="submit">ابعت للمراجعة</button>
     <p class="contact-note" id="cfHint">الزرار بيفتح إيميلك جاهز بالرسالة، وانت تبعته بنفسك.</p>
   </form>
