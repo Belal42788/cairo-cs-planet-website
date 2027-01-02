@@ -1809,3 +1809,77 @@ body.doctor-open footer.foot-strip{margin-top:16px!important}
  min-height:calc(16.5px*1.55);box-sizing:content-box}
 .card-name a{color:inherit;text-decoration:none}
 .card-name a:hover,.card-name a:focus-visible{text-decoration:underline}
+
+/* Bilal 2027-01-02: separator line between the doctor names under a
+   playlist cover — each name is its own full-width row, with a light
+   line above every name after the first. */
+.card-doctors{flex-direction:column;flex-wrap:nowrap;gap:0;padding-top:4px}
+.card-doc{width:100%;box-sizing:border-box}
+.card-doc+.card-doc{border-top:1px solid #E3EBFB}
+
+/* Bilal 2027-01-02: desktop playlists page — the filtering is visible
+   in one row above the playlists, no filter button. app-02 moves the
+   panel into <main> there; everywhere else it stays in the search
+   dock behind the funnel button. */
+@media(min-width:861px){
+ body.filters-inline-on .filter-btn{display:none!important}
+ .filters-inline{position:static;opacity:1;visibility:visible;transform:none;
+  pointer-events:auto;display:flex;flex-direction:row;gap:12px;
+  width:min(920px,100%);margin:0 auto 18px;padding:14px;box-sizing:border-box;
+  background:#fff;border:1.5px solid #dbe4fb;border-radius:18px;
+  box-shadow:0 12px 30px rgba(8,32,120,.10)}
+ .filters-inline .fwrap{display:flex;flex:1 1 0;flex-direction:column;
+  align-items:stretch;gap:6px;min-width:0;position:relative}
+ .filters-inline .fwrap .sr-only{position:static;width:auto;height:auto;
+  overflow:visible;clip:auto;white-space:nowrap;font-weight:900;
+  color:#082078;font-size:13.5px}
+ .filters-inline select{width:100%;min-width:0;min-height:48px;
+  border:1.5px solid #dbe4fb;border-radius:12px;background:#f4f7ff;
+  color:#082078;font-weight:800;padding:0 14px 0 34px;text-align:right}
+}
+
+/* Bilal 2027-01-02: subject files are divided with more than one file
+   side by side, instead of every file alone on its own full-width
+   row — Drive and Telegram alike, phone and desktop. */
+.live-files .sp-list{grid-template-columns:1fr 1fr;gap:9px}
+.live-files .lf-file{height:100%;box-sizing:border-box}
+@media(min-width:861px){
+ .live-files .sp-list{grid-template-columns:repeat(3,1fr);gap:10px}
+}
+@media(min-width:1500px){
+ .live-files .sp-list{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:640px){
+ .live-files .lf-list{margin-inline-start:0;padding-inline-start:0;
+  border-inline-start:0}
+ .live-files .lf-file{flex-wrap:wrap;align-content:flex-start;
+  gap:6px 8px;padding:10px;font-size:13.5px;line-height:1.5}
+ .live-files .lf-file svg{width:18px;height:18px}
+ .live-files .lf-fname{flex:1 1 calc(100% - 26px)}
+ .live-files .lf-open{font-size:12px;padding:2px 8px}
+ .live-files .sp-list a{padding:10px;font-size:13.5px;line-height:1.5}
+}
+
+/* Bilal 2027-01-02: the file lists under the videos were not nice —
+   plain wide rows with a stray side line and a lot of empty middle.
+   File cards now align with their folder bar, carry a light tint and
+   border, and sit more to a row on desktop; the video page's own
+   file/transcript buttons sit side by side instead of stacked. */
+.live-files .lf-list{margin-inline-start:0;padding-inline-start:0;
+ border-inline-start:0}
+.live-files .sp-list a{background:#F4F7FF;border:1.5px solid #D7E2FA;
+ border-radius:14px;box-shadow:0 3px 10px rgba(8,32,120,.05);
+ transition:border-color .15s,transform .15s}
+.live-files .sp-list a:hover{border-color:#0945C7;transform:translateY(-1px)}
+.live-files .lf-file svg{color:#082078}
+.live-files .lf-open{background:#fff}
+@media(min-width:1200px){
+ .live-files .sp-list{grid-template-columns:repeat(4,1fr)}
+}
+.vp-files{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vp-files .vp-pdf,.vp-files .vp-transcript{width:auto;min-width:0;
+ height:100%;box-sizing:border-box;margin:0;padding:10px 12px;
+ font-size:14.5px;line-height:1.55}
+@media(max-width:640px){
+ .vp-files .vp-pdf,.vp-files .vp-transcript{font-size:13.5px}
+}

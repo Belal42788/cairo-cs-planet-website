@@ -118,7 +118,7 @@
         const fileIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
         const chev='<svg class="lf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         h+='<h3 class="sp-h">ملفات المادة على Drive ('+files.length+' ملف)</h3>'+
-          '<p class="lf-hint">الملفات متقسمة فولدرات. دوس على اسم الفولدر عشان يفتح، وكل سطر تحته ملف لوحده، دوس عليه يفتح الملف على Drive.</p>'+
+          '<p class="lf-hint">الملفات متقسمة فولدرات. دوس على اسم الفولدر عشان يفتح، ودوس على أي ملف تحته عشان يفتح على Drive.</p>'+
           [...groups.entries()].map(([g,items])=>
             '<details class="live-files"><summary>'+folderIco+
             '<span class="lf-gname">'+esc(gLabel(g))+'</span>'+
@@ -140,11 +140,21 @@
         const groups=new Map();
         tgFiles.forEach(f=>{const g=f.cat||'ملفات القناة';
           if(!groups.has(g))groups.set(g,[]);groups.get(g).push(f);});
-        h+='<h3 class="sp-h">ملفات المادة على Telegram ('+tgFiles.length+')</h3>'+
+        /* Bilal 2027-01-02: Telegram file lists look exactly like the
+           Drive ones — folder bar with icon and count chip, file cards
+           with icon, name and «افتح الملف» chip. */
+        const tgFolderIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+        const tgFileIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+        const tgChev='<svg class="lf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        h+='<h3 class="sp-h">ملفات المادة على Telegram ('+tgFiles.length+' ملف)</h3>'+
           [...groups.entries()].map(([g,items])=>
-            '<details class="live-files"><summary>'+esc(g)+' ('+items.length+')</summary>'+
-            '<div class="sp-list">'+items.map(f=>
-              '<a target="_blank" rel="noopener" href="'+esc(f.url)+'">'+esc(f.name)+'</a>').join('')+
+            '<details class="live-files"><summary>'+tgFolderIco+
+            '<span class="lf-gname">'+esc(g)+'</span>'+
+            '<span class="lf-count">'+items.length+' ملف</span>'+tgChev+'</summary>'+
+            '<div class="sp-list lf-list">'+items.map(f=>
+              '<a class="lf-file" target="_blank" rel="noopener" href="'+esc(f.url)+'">'+tgFileIco+
+              '<span class="lf-fname">'+esc(f.name)+'</span>'+
+              '<span class="lf-open">افتح الملف ↗</span></a>').join('')+
             '</div></details>').join('');
       }
       if(!h)return;
