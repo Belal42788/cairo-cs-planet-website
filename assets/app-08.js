@@ -39,7 +39,7 @@
     };
     const subjectCard=s=>{
       const codes=norm(s.code).split('&');
-      const yt=pls.filter(d=>norm(d.code).split('&').some(c=>codes.includes(c)))
+      const yt=pls.filter(d=>!d.external&&norm(d.code).split('&').some(c=>codes.includes(c)))
         .map(d=>[d.playlist,'https://www.youtube.com/playlist?list='+d.pid]);
       const dr=[];
       if(s.drive_subject_folder)dr.push(['فولدر المادة',s.drive_subject_folder]);

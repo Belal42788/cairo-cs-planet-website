@@ -73,7 +73,7 @@
     group('الفيديوهات',shownVids.length?'<div class="sr-plist">'+shownVids.map(v=>'<a class="sr-prow" href="#video='+v.v+'"><img src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="sr-pt"><b>'+escH(v.t)+'</b><small>'+escH(v.s)+'</small></span></a>').join('')+'</div>':'');
     group('الماتيريال',mats.slice(0,8).map(s=>'<div class="sr-item"><span class="gr-badge mat">ماتيريال</span><span>'+escH(s.name)+' ('+escH(s.code)+')</span>'+(s.drive_subject_folder?' <a target="_blank" rel="noopener" href="'+escH(s.drive_subject_folder)+'">درايف</a>':'')+((s.telegram||[]).map((u,i)=>' <a target="_blank" rel="noopener" href="'+escH(u.url||u)+'">تيليجرام'+(s.telegram.length>1?' '+(i+1):'')+'</a>').join(''))+'</div>').join(''));
     if(!docs.length&&!allPls.length&&!vids.length&&!mats.length)
-      h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/material">اقترح إضافتها</a>.</p>';
+      h+='<p class="sr-empty">مش لاقيين حاجة بالكلمة دي. جرّب اسم المادة بالعربي أو بالإنجليزي أو كودها أو اسم الدكتور، أو <a href="/contact">اقترح إضافتها</a>.</p><p class="sr-empty-actions"><button type="button" class="sr-show-all">اعرض كل المواد</button></p>';
     h+='<div class="sr-group" id="srTranscript" hidden><h3>اتقال في فيديو</h3></div>';
     const entering=!document.body.classList.contains('searching');
     results.innerHTML=h;results.hidden=false;document.body.classList.add('searching');
@@ -104,8 +104,26 @@
   },true);
   q.addEventListener('focus',()=>{if(q.value.trim().length>=2)runSearch();});
   clearBtn.addEventListener('click',()=>{q.value='';runSearch();q.focus();});
-  $('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch();});
-  results.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){q.value='';clearBtn.hidden=true;results.hidden=true;results.innerHTML='';document.body.classList.remove('searching');preSearch=null;}});
+  /* Enter: one handler only (capture stops the old grid-filter submit in
+     app-01), keep text+results, close the phone keyboard. */
+  document.addEventListener('submit',e=>{
+    if(e.target.id!=='searchForm')return;
+    e.preventDefault();e.stopPropagation();runSearch();q.blur();
+  },true);
+  /* Opening a result keeps the search: Back returns to the same results
+     with the query intact (Bilal approved 2027-01-02). */
+  let searchScroll=0;
+  results.addEventListener('click',e=>{
+    if(e.target.closest('.sr-show-all')){
+      seq++;q.value='';clearBtn.hidden=true;results.hidden=true;results.innerHTML='';
+      document.body.classList.remove('searching');preSearch=null;
+      const rb=$('#resetBtn');if(rb)rb.click();
+      if(window.__setTab)__setTab('subjects',null);
+      requestAnimationFrame(()=>window.scrollTo(0,0));
+      return;
+    }
+    if(e.target.closest('a[href^="#"]'))searchScroll=scrollY;
+  });
 
   /* one search only: hide section searches, keep material year filter */
   const vq=$('#vq');if(vq)vq.closest('.vid-search').hidden=true;
@@ -151,6 +169,12 @@
     });
   }
   addEventListener('popstate',()=>{
+    /* Back from a detail page into search results: keep query+results. */
+    if(q.value.trim().length>=2&&results.innerHTML&&!/^\/(doctor|playlist|video)\//.test(location.pathname)){
+      results.hidden=false;document.body.classList.add('searching');
+      requestAnimationFrame(()=>window.scrollTo(0,searchScroll));
+      syncNav();return;
+    }
     exitSearch();
     const p=location.pathname;
     const tab=Object.keys(TAB).find(k=>TAB[k][0]===p);

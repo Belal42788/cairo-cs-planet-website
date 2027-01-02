@@ -1235,3 +1235,7 @@ body.searching .site-logo{display:block!important;transform:translate(var(--dock
 @media(min-width:861px){.hero-words{top:208px!important}.hero .wrap{padding-top:298px!important}}
 /* Bilal 2027-01-02: no search bar on the contact tab */
 body.tabbed[data-tab="contact"] .search-bar{display:none!important}
+
+/* Bilal 2027-01-02: home quick links only on home, not above detail pages */
+body.subject-open .quick-links,body.doctor-open .quick-links,body.video-open .quick-links{display:none!important}
+.sr-empty-actions{margin:10px 0 4px}.sr-show-all{min-height:44px;padding:8px 22px;border:0;border-radius:999px;background:#082078;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
