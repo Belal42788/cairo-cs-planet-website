@@ -13,7 +13,7 @@ let VIDEOS=[];
     const byViews=(a,b)=>(VIEWS[b.v]||0)-(VIEWS[a.v]||0);
     const res=(q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.filter(v=>VIEWS[v.v])).sort(byViews);
     vc.textContent=q?('لقينا '+res.length+' فيديو، مرتبين بالأشهر'):'أشهر الفيديوهات على يوتيوب — اكتب عشان تدور في الكل';
-    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+?)(?:\s+(?:Sec\.|Chapter|Ch\.|Part)\b.*)?$/);if(m)return m[1].trim();
+    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+?)(?:\s+(?:Sec\.|Chapter|Ch\.|Part).*)?$/);if(m)return m[1].trim();
       const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
       return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
     const fmt=n=>n>=1000?((n/1000).toFixed(1).replace(/\.0$/,'')+' ألف مشاهدة'):(n+' مشاهدة');
