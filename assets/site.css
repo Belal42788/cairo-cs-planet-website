@@ -1601,3 +1601,22 @@ body.subject-open footer,body.video-open footer,body.doctor-open footer,body.tra
 body.subject-open,body.doctor-open,body.video-open,body.transcript-open{padding-bottom:0!important}
 .vp-sec-doc .doc-card{max-width:460px;margin-inline:auto;min-height:0!important;height:auto}
 .vp-sec-doc .doc-card .doc-chips{height:auto;min-height:0}
+
+/* Bilal 2027-01-02: on the video page the sticky search pill rode over
+   the top of the video card (its sticky offset sat below its natural
+   place, shifting it over the following content), the video image was
+   taller than the details card leaving empty space under it, and the
+   doctor section was a wide empty box around a borderless card. */
+body.video-open .search-bar,body.subject-open .search-bar,
+body.doctor-open .search-bar,body.transcript-open .search-bar{
+ top:var(--bar-h)!important;background:#fff!important;
+ padding:10px 12px!important;box-shadow:0 4px 14px rgba(8,32,120,.06)!important}
+@media(min-width:861px){
+ .vp-top{align-items:stretch}
+ .vp-top .vp-head{align-self:stretch;display:flex;flex-direction:column}
+ .vp-top .vp-yt-top{margin-top:auto}
+ .vp-top .vp-meta{margin-bottom:16px}
+}
+.vp-sec-doc{background:transparent;border:0;box-shadow:none;padding:0}
+.vp-sec-doc .doc-card{border:1.5px solid #B9CCF5;border-radius:18px;
+ padding:18px;box-shadow:0 8px 22px rgba(8,32,120,.10);background:#fff}
