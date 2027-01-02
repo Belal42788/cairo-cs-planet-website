@@ -123,11 +123,12 @@ function routeDoctor(ev){
   const s=h.match(/^#subject=(.+)$/);
   const m=h.match(/^#doctor=(.+)$/);
   const vm=h.match(/^#video=([\w-]+)(?:@(.+))?$/);
+  const trm=h.match(/^#transcript=([\w-]+)$/);
   if(vm){closeSubject();closeDoctor();if(window.__openVideo)__openVideo(vm[1],vm[2]?decodeURIComponent(vm[2]):'');}
   else if(s){if(window.__closeVideo)__closeVideo();openSubject(decodeURIComponent(s[1]));}
   else if(m){if(window.__closeVideo)__closeVideo();closeSubject();openDoctor(decodeURIComponent(m[1]));}
   else{if(window.__closeVideo)__closeVideo();closeSubject();closeDoctor();}
-  if(s||m||vm){if(restore!=null){instantScroll(restore);requestAnimationFrame(()=>instantScroll(restore));}else instantScroll(0);}
+  if(s||m||vm||trm){if(restore!=null){instantScroll(restore);requestAnimationFrame(()=>instantScroll(restore));}else instantScroll(0);}
   else{const tm=h.match(/^#tab-(subjects|videos|doctors|material|contact)$/)||h.match(/^#(subjects|videos|doctors|material|contact)$/);
     const fromDetail=/^#(doctor|subject|video|transcript)=/.test(prevHash||'');
     const target=tm?tm[1]:((h===''&&fromDetail)?(window.__currentTab||'subjects'):'subjects');

@@ -62,12 +62,19 @@
       page.innerHTML='<h2 class="tp-title">نص الفيديو</h2><p class="tp-meta">'+esc(meta?meta.t:vid)+'</p><div class="tp-note">النص ما اتحمّلش، جرّب تاني وانت متصل بالنت.</div>';
     }
   }
-  function routeTranscript(){
-    const m=location.hash.match(/^#transcript=([\w-]+)$/);
+  function routeTranscript(ev){
+    /* router.js sync() replaceState()s the hash away to the clean path
+       before this handler runs, so location.hash is already empty on a
+       click — read the target from the event URL / pathname instead
+       (Bilal 2027-01-02: transcript button did nothing). */
+    const u=(ev&&ev.newURL)?new URL(ev.newURL):location;
+    let m=u.hash.match(/^#transcript=([\w-]+)$/);
+    if(!m)m=u.pathname.match(/^\/video\/([\w-]+)\/transcript$/);
     if(m)openTranscript(m[1]);
     else{page.hidden=true;page.innerHTML='';document.body.classList.remove('transcript-open');}
   }
   addEventListener('hashchange',routeTranscript);
+  addEventListener('popstate',routeTranscript);
   routeTranscript();
   /* append transcript hits to the global search panel */
   const q=document.getElementById('q');

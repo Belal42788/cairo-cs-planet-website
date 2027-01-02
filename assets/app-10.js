@@ -162,6 +162,10 @@
       const tab=a.dataset.nav;
       const wasSearching=exitSearch();
       if(tab===window.__currentTab&&!document.body.className.match(/doctor-open|subject-open|video-open|transcript-open/)){syncNav();return;} /* same tab: stay in place (search exit already restored it) */
+      /* leaving a detail page via the bottom nav must close it, otherwise
+         it stays open over the tab (transcript/video/subject/doctor) */
+      ['videoPage','subjectPage','doctorPage','transcriptPage'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.innerHTML='';}});
+      document.body.classList.remove('video-open','subject-open','doctor-open','transcript-open');
       try{history.pushState(null,'',TAB[tab][0]);}catch(_){location.hash='tab-'+tab;}
       if(window.__setTab)__setTab(tab,null);
       document.title=TAB[tab][2]+' — Cairo CS Planet';
