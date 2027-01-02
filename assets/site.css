@@ -1033,3 +1033,42 @@ footer{padding-bottom:40px}
 .doc-chip{background:#EEF3FF;color:#082078;border:1px solid #dbe4ff;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700}
 .doc-lists{font-weight:800;color:#33477d}
 .doc-card>div>a:last-child{align-self:flex-start;background:#082078;color:#fff!important;padding:8px 20px;border-radius:999px;text-decoration:none}
+
+/* Bilal 2027-01-02: doctor card head, popular videos, material by year */
+.doc-card{height:auto!important;min-height:0!important;display:flex;flex-direction:column;gap:12px;padding:18px;content-visibility:visible;contain-intrinsic-size:none}
+.doc-card-head{display:flex;align-items:center;gap:14px}
+.doc-card .doc-ava-link{flex:0 0 auto;display:block}
+.doc-card .doc-ava{width:84px!important;height:84px!important;flex-basis:84px;border-radius:50%;object-fit:cover;border:3px solid #dbe4ff}
+.doc-card-id{min-width:0}
+.doc-card-id h3{font-size:21px;line-height:1.35;margin:0}
+.doc-card .doc-subjects{border-top:1px solid #e3ebfb;padding-top:10px}
+.doc-card .doc-chips{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+.doc-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto}
+.doc-card .contact-icons{height:auto!important;margin:0;padding:0}
+.doc-page-btn{display:inline-flex;align-items:center;min-height:44px;background:#082078;color:#fff!important;padding:8px 20px;border-radius:999px;text-decoration:none;font-weight:800}
+.vid-list{grid-template-columns:1fr}
+@media(min-width:700px){.vid-list{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.vid-list{grid-template-columns:repeat(3,1fr)}}
+.vid-row{display:block;background:#fff;border:1px solid #dbe4ff;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 6px 18px rgba(8,32,120,.08);content-visibility:visible}
+.vid-row img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.vid-title{display:block;padding:12px 14px 4px;font-weight:900;font-size:15.5px;line-height:1.6;color:#082078}
+.vid-meta{display:flex;justify-content:space-between;gap:8px;padding:2px 14px 14px;font-size:13.5px;font-weight:700;color:#445}
+.vid-doc{padding:0!important;text-align:right!important;font-size:13.5px!important}
+.vid-views{color:#0945C7;white-space:nowrap}
+.mat-grid{display:block}
+.mat-year-block{margin:0 0 26px}
+.mat-kind{margin:14px 0}
+.mat-kind h4{margin:0 0 10px;font-size:17px;color:#082078}
+.mat-items{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.mat-items{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.mat-items{grid-template-columns:repeat(3,1fr)}}
+.mat-item{display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid #dbe4ff;text-decoration:none;color:#082078;box-shadow:0 4px 14px rgba(8,32,120,.06)}
+.mat-item b{font-size:16px}
+.mat-item span{font-size:13px;color:#445;font-weight:700}
+.mat-item.tg{border-inline-start:5px solid #229ED9}
+.mat-item.drive{border-inline-start:5px solid #BEF23C}
+.mat-item.web{border-inline-start:5px solid #0945C7}
+.doc-grid{align-items:start}
+.doc-card>.doc-card-head{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;align-self:stretch}
+.doc-card>.doc-card-foot{display:flex!important;flex-direction:row!important}
+.mat-grid>.mat-year-block,.mat-grid>.mat-back{background:none;border:0;box-shadow:none;padding:0}

@@ -7,16 +7,20 @@ let VIDEOS=[];
   const esc2=esc; /* one escaping helper for the whole site */
   // videos section
   const vq=document.getElementById('vq'),vl=document.getElementById('vidList'),vc=document.getElementById('vidCount');
+  const VIEWS={"qbqPbrIcKRw": 8447, "06_r81ohILY": 6847, "ifXzzGGgUOI": 6645, "Ibd9ITw0bDo": 5737, "hjrVQoO8P3M": 5217, "QCfiyE-12vI": 4987, "4GQ2TPzi59A": 4778, "89mjz94jKYY": 4513, "BTW3BrywiMc": 3847, "2rGOGGVH02w": 3662, "-JtbFiJLIJI": 3321, "SOEOoo3WvzM": 3211, "hEVbXscra3U": 3196, "SohmpIauzfI": 2995, "KIuuTlsLqMM": 2903, "_SUiUq2ndE4": 2794, "90eUHJxZ-Zo": 2680, "19QkUs6hdes": 2610, "QjnfafNJHQE": 2579, "dWZx_1DHzEo": 2568, "6IcjHrogISU": 2541, "P6HfOg5t7Gw": 2537, "K3iiR_pPMjo": 2341, "mOGr-qG7zQw": 2314, "1REFQLShfRA": 2310, "x765k2cZmSE": 2307, "vkEaXyY0mXY": 2302, "gS8ILVO47rc": 2274, "1wWYOGGfllY": 2229, "dScFuS9KysM": 2221, "kDvs0IoiKmE": 2143, "iOA8Y6VE4g4": 2117, "VdtSxaRsi8U": 2055, "s2qlRU6JstA": 2040, "HqOeIxV2-to": 2003, "MUmFzEFFY8g": 2001, "FTa4n7JyXUY": 1901, "7LxXnVQL8pM": 1835, "ic6ypurUfPU": 1800, "X4of82mbwAY": 1768, "VpFLx0Q6ico": 1712, "umO8fXlAi6I": 1694, "4loBYBsQhIM": 1641, "aKZKPRqKSzc": 1640, "ICyHyJXSnXw": 1630, "fvh8Ma0qeAk": 1627, "PFp__X9Vf5A": 1614, "mAe9nhyozLU": 1592, "BxSVg_gX1Qs": 1553, "OHinOTGgO3I": 1533};
   function renderVideos(){
     const q=vq.value.trim();
-    const res=q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.slice(0,20);
-    vc.textContent=q?('لقينا '+res.length+' فيديو'):'أول 20 فيديو — اكتب عشان تدور في الكل';
-    /* Bilal 2026-12-31: cover only, explainer under it; data on video page */
-    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+)$/);if(m)return m[1].trim();
+    const byViews=(a,b)=>(VIEWS[b.v]||0)-(VIEWS[a.v]||0);
+    const res=(q?VIDEOS.filter(v=>match(q,v.t+' '+v.s+' '+v.k)):VIDEOS.filter(v=>VIEWS[v.v])).sort(byViews);
+    vc.textContent=q?('لقينا '+res.length+' فيديو، مرتبين بالأشهر'):'أشهر الفيديوهات على يوتيوب — اكتب عشان تدور في الكل';
+    const docOf=v=>{const m=v.t.match(/ - ((?:د\.|دكتورة|دكتور)\s*[^\-]+?)(?:\s+(?:Sec\.|Chapter|Ch\.|Part)\b.*)?$/);if(m)return m[1].trim();
       const pl=(typeof DATA!=='undefined')&&DATA.find(d=>v.s&&v.s.toLowerCase().startsWith(d.subject.toLowerCase()));
       return pl?((pl.doctors&&pl.doctors[0])||pl.doctor||''):'';};
+    const fmt=n=>n>=1000?((n/1000).toFixed(1).replace(/\.0$/,'')+' ألف مشاهدة'):(n+' مشاهدة');
     vl.innerHTML=res.slice(0,30).map(v=>{const dn=docOf(v);
-      return '<a class="vid-row" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+(dn?'<span class="vid-doc">'+esc2(typeof titleName==='function'?titleName(dn):dn)+'</span>':'')+'</a>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
+      return '<a class="vid-row" href="#video='+v.v+'" aria-label="فيديو '+esc2(v.t)+'"><img loading="lazy" decoding="async" width="480" height="270" src="https://i.ytimg.com/vi/'+v.v+'/hqdefault.jpg" alt="">'+
+      '<span class="vid-title">'+esc2(v.t)+'</span>'+
+      '<span class="vid-meta">'+(dn?'<span class="vid-doc">'+esc2(typeof titleName==='function'?titleName(dn):dn)+'</span>':'')+(VIEWS[v.v]?'<span class="vid-views">'+fmt(VIEWS[v.v])+'</span>':'')+'</span></a>';}).join('')||'<p class="sub">مش لاقيين فيديو بالكلمة دي، جرّب كلمة تانية من الموضوع.</p>';
   }
   if(vq){vq.addEventListener('input',renderVideos);renderVideos();}
   // bottom nav: real tabs. One section visible at a time, instant switch

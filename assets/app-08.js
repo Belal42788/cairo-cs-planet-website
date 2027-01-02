@@ -11,12 +11,6 @@
     const val=(q.value||'').trim().toLowerCase(), y=yr.value;
     const rows=MATERIAL.filter(s=>(!y||String(s.year)===y)&&(!val||(s.name+' '+s.code+' '+s.department).toLowerCase().includes(val)));
     const escM=typeof esc==='function'?esc:(x=>String(x??''));
-    const row=s=>{
-      const links=[];
-      if(s.drive_subject_folder)links.push('<a class="drive" target="_blank" rel="noopener" href="'+escM(s.drive_subject_folder)+'">درايف</a>');
-      (s.telegram||[]).forEach((u,i)=>links.push('<a target="_blank" rel="noopener" href="'+escM(u.url||u)+'">تيليجرام'+((s.telegram.length>1)?' '+(i+1):'')+'</a>'));
-      (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u)links.push('<a target="_blank" rel="noopener" href="'+escM(u)+'">ملف مباشر</a>')});
-      return '<article class="mat-card"><div class="mat-main"><h3>'+escM(s.name)+'</h3><p class="mat-meta"><span class="mat-code">'+escM(s.code)+'</span> '+escM(s.department)+'</p></div><div class="mat-links">'+(links.join('')||'<span class="mat-none">لسه مفيش لينك، اقترحه من تحت</span>')+'</div></article>';};
     const names=['','أولى','تانية','تالتة','رابعة'];
     if(!val&&!y&&!openYear){
       cnt.textContent='اختار سنتك';
@@ -25,15 +19,27 @@
       grid.querySelectorAll('.mat-year-card').forEach(b=>b.addEventListener('click',()=>{openYear=+b.dataset.year;renderMat();}));
       return;
     }
-    const showYear=openYear&&!val?openYear:null;
-    const shown=showYear?rows.filter(s=>s.year===showYear):rows;
+    const years=openYear&&!val?[openYear]:[1,2,3,4];
+    const shown=rows.filter(s=>years.includes(s.year));
     cnt.textContent=shown.length+' مادة';
-    let h='';
-    if(showYear)h+='<button type="button" class="mat-back" id="matBack">كل السنين</button><h3 class="mat-year">سنة '+names[showYear]+'</h3>'+shown.map(row).join('');
-    else{[1,2,3,4].forEach(yy=>{const ys=shown.filter(s=>s.year===yy);
-      if(ys.length)h+='<h3 class="mat-year">سنة '+names[yy]+'</h3>'+ys.map(row).join('');});
-    const rest=shown.filter(s=>![1,2,3,4].includes(s.year));
-    if(rest.length)h+='<h3 class="mat-year">مواد عامة</h3>'+rest.map(row).join('');}
+    const item=(s,label,url,cls)=>'<a class="mat-item '+(cls||'')+'" target="_blank" rel="noopener" href="'+escM(url)+'"><b>'+escM(s.name)+'</b><span>'+escM(s.code)+' · '+escM(label)+'</span></a>';
+    const yearBlock=yy=>{
+      const ys=shown.filter(s=>s.year===yy); if(!ys.length)return '';
+      const tg=[],dr=[],web=[];
+      ys.forEach(s=>{
+        (s.telegram||[]).forEach((u,i)=>tg.push(item(s,'قناة تيليجرام'+(s.telegram.length>1?' '+(i+1):''),u.url||u,'tg')));
+        if(s.drive_subject_folder)dr.push(item(s,'فولدر درايف',s.drive_subject_folder,'drive'));
+        (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(!u)return;
+          if(/drive\.google/.test(u))dr.push(item(s,'ملف درايف',u,'drive'));
+          else web.push(item(s,'موقع خارجي',u,'web'));});
+      });
+      if(yy===1){web.push('<a class="mat-item web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home"><b>ماتيريال سنة أولى</b><span>موقع خارجي</span></a>');
+        web.push('<a class="mat-item web" target="_blank" rel="noopener" href="https://www.3loomangyana.site/"><b>علومنجي</b><span>موقع خارجي</span></a>');}
+      const sec=(t,arr)=>arr.length?'<div class="mat-kind"><h4>'+t+'</h4><div class="mat-items">'+arr.join('')+'</div></div>':'';
+      return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3>'+
+        sec('تيليجرام',tg)+sec('درايف',dr)+sec('مواقع وروابط خارجية',web)+'</section>';
+    };
+    let h=(openYear&&!val?'<button type="button" class="mat-back" id="matBack">كل السنين</button>':'')+years.map(yearBlock).join('');
     grid.innerHTML=h||'<p class="sub">مش لاقيين مادة بالكلمة دي.</p>';
     const back=document.getElementById('matBack');
     if(back)back.addEventListener('click',()=>{openYear=null;renderMat();});
