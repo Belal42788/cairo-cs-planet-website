@@ -44,16 +44,16 @@
       const dr=[];
       if(s.drive_subject_folder)dr.push(['فولدر المادة',s.drive_subject_folder]);
       (s.direct_files||[]).forEach(f=>{const u=f.url||f;if(u&&/drive\.google/.test(u))dr.push(['ملف إضافي',u]);});
-      const tg=(s.telegram||[]).map((u,i)=>['قناة المادة'+(s.telegram.length>1?' '+(i+1):''),u.url||u]);
+      const tg=(s.telegram||[]).map((u,i)=>[(u.label||('قناة المادة'+(s.telegram.length>1?' '+(i+1):''))),u.url||u]);
       return '<article class="mat-subject"><div class="mat-row"><span class="mat-sub-name">'+escM(s.name)+'</span><span class="mat-code">'+escM(s.code)+'</span>'+
         '<span class="mat-ics">'+iconBtn('drive','Drive '+s.name,dr)+iconBtn('tg','Telegram '+s.name,tg)+iconBtn('yt','YouTube '+s.name,yt)+'</span></div></article>';
     };
     const yearBlock=yy=>{
       const ys=shown.filter(s=>s.year===yy); if(!ys.length)return '';
       let extra='';
-      if(yy===1)extra='<article class="mat-subject mat-extra-links"><div class="mat-row"><span class="mat-sub-name">روابط عامة</span>'+
+      if(yy===1&&!val)extra='<article class="mat-subject mat-extra-links"><div class="mat-row"><span class="mat-sub-name">روابط عامة</span>'+
         '<span class="mat-ics"><a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://sites.google.com/view/science-first-level/home">ماتيريال سنة أولى</a>'+
-        '<a class="mat-ic mat-web" target="_blank" rel="noopener" href="https://www.3loomangyana.site/">علومنجي</a></span></div></article>';
+        '</span></div></article>';
       const inPlan=ys.filter(s=>planIdx(s.code)<999),offPlan=ys.filter(s=>planIdx(s.code)>=999);
       return '<section class="mat-year-block"><h3 class="mat-year">سنة '+names[yy]+'</h3><div class="mat-subjects">'+inPlan.map(subjectCard).join('')+
         (offPlan.length?'<p class="mat-extra-label">مواد إضافية</p>'+offPlan.map(subjectCard).join(''):'')+extra+'</div></section>';
