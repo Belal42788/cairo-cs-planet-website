@@ -38,7 +38,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
    1280px jpg (~450KB); the full jpg stays in srcset so a big or retina
    screen still gets full quality. Same picture, sized to the screen. */
 const coverSm=src=>String(src||'').includes('/covers/')?String(src).replace('/covers/','/covers-sm/').replace(/\.(jpg|jpeg|png)$/i,'.webp'):src;
-const coverSrcset=src=>String(src||'').includes('/covers/')?coverSm(src)+' 780w, '+src+' 1280w':'';
+const coverSrcset=src=>String(src||'').includes('/covers/')?coverSm(src)+' 960w, '+src+' 1280w':'';
 
 const DOCTOR_PHOTOS={"محمد ياسر": "/doctors/mohamed-yasser.webp", "وليد يوسف": "/doctors/walid-youssef.webp", "أيمن بهاء الدين": "/doctors/ayman-bahaa-eldin.webp", "بلال عبدالناصر": "/doctors/bilal.webp", "سامح باشا": "/doctors/sameh-basha.webp", "ناصر العزب": "/doctors/nasser-elazab.webp", "يسري حسن": "/doctors/youssri-hassan.webp", "حسام حسن": "/doctors/hossam-hassan.webp", "اسلام بدر": "/doctors/eslam-badr.webp", "مصطفى عشري": "/doctors/mustafa-ashry.webp", "محمد الديب": "/doctors/mohamed-el-deeb.webp", "يوسف محمد": "/doctors/youssef-mohamed.webp", "حامد عبدالرحيم": "/doctors/hamed-abdelrahim.webp", "محمد الحلبي": "/doctors/mohamed-el-halaby.webp", "هاني الحسيني": "/doctors/hany-el-husseiny.webp", "وليد عبدالله": "/doctors/walid-abdallah.webp", "سامح أحمد": "/doctors/sameh-ahmed.webp", "عمر مراد": "/doctors/omar-mourad.webp", "محمد الجيار": "/doctors/mohamed-elgayar.webp", "عمرو حفني": "/doctors/amro-hefny.webp", "حازم مصطفى": "/doctors/hazem-mostafa.webp", "كمال": "/doctors/kamal-physics.webp", "حسن أحمد": "/doctors/hassan-ahmed.webp", "أحمد عامر": "/doctors/ahmed-amer.webp", "ناصر سويلم": "/doctors/nasser-sweilam.webp"};
 const WOMAN_PHOTO="/doctors/woman.webp";
@@ -148,7 +148,7 @@ function doctorCard(k){
     /* Bilal 2027-01-02: a doctor who taught many subjects used to stretch
        his card far beyond his neighbours and wreck the grid. The card
        shows the first four subjects and a count; his page lists them all. */
-    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].slice(0,4).map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}${e.subjects.size>4?`<span class="doc-chip doc-more">+${e.subjects.size-4} مواد</span>`:''}</div></div>`:'')+
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
     `<div class="doc-card-foot">${contactLinks(k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`;
 }
 window.doctorCard=doctorCard;
@@ -172,7 +172,7 @@ function tgLinks(d){const items=(d.code?d.code.split(/\s*&\s*|\//):[]).flatMap(r
 function card(d){
   const docs=(d.doctors||[]).filter(Boolean);
   return `<article class="card" data-dept="${esc(d.dept)}">
-    <a class="cover" href="#subject=${encodeURIComponent(d.pid)}" aria-label="${esc('تفاصيل '+d.subject)}"><img src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:640px) 92vw, 400px" alt="${esc('غلاف '+d.subject)}" loading="lazy" decoding="async" width="1280" height="720"></a>
+    <a class="cover" href="#subject=${encodeURIComponent(d.pid)}" aria-label="${esc('تفاصيل '+d.subject)}"><img src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:640px) 92vw, 460px" alt="${esc('غلاف '+d.subject)}" loading="lazy" decoding="async" width="1280" height="720"></a>
     <h3 class="sr-only">${esc(dispSubject(d.subject))}</h3>
     ${docs.length?`<div class="card-doctors">${docs.map(n=>`<a class="card-doc" href="#doctor=${encodeURIComponent(docKey(n))}" aria-label="${esc('صفحة '+dispName(n))}">${docAva(n)}<span>${esc(titleName(n))}</span></a>`).join('')}</div>`:''}</article>`;
 }
@@ -186,7 +186,7 @@ function openSubject(pid){
   page.innerHTML=backBtn+`<div class="sp-head"><img class="sp-cover" src="${esc(coverSm(d.img))}" srcset="${esc(coverSrcset(d.img))}" sizes="(max-width:860px) 92vw, 520px" alt="${'غلاف '+esc(d.subject)}" width="1280" height="720">
     <div class="sp-info"><h2 class="sp-title">${esc(dispSubject(d.subject))}</h2>
     <p class="sp-meta">${esc([d.code,yearName(d.year),d.type,d.count?d.count+' فيديو':''].filter(Boolean).join(' · '))}</p>
-    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3>`+(d.doctors||[]).map(n=>`<div class="sp-doc"><a class="sp-doc-main" href="#doctor=${encodeURIComponent(docKey(n))}">${docAva(n)}<span class="sp-doc-text"><span class="sp-doc-name">${esc(titleName(n))}</span></span></a>${contactLinks(docKey(n))||''}</div>`).join(''):''}
+    ${(d.doctors||[]).length?`<h3 class="sp-h">الدكتور</h3>`+(d.doctors||[]).map(n=>doctorCard(docKey(n))).join(''):''}
     <h3 class="sp-h">المادة والماتيريال</h3><div class="sp-actions">
     ${d.external?`<a class="sp-yt" target="_blank" rel="noopener" href="${esc(d.external)}">افتح قائمة الفيديوهات على Telegram</a>`:`<a class="sp-yt" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${encodeURIComponent(d.pid)}">افتح قائمة الفيديوهات</a>`}
     ${tgLinks(d)}${driveLink(d)}</div></div></div>

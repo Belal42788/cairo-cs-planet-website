@@ -1482,3 +1482,32 @@ footer.foot-strip .foot-link img{height:26px!important}
 }
 
 @media(min-width:861px){.sp-head{align-items:center}}
+
+/* Bilal 2027-01-02: wider doctor cards, subjects get room, no +N chip;
+   no leftover blue hero strip under the header on inner sections;
+   no white overscroll strip above the hero. */
+html{background:#082078}
+.doc-grid{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px}
+.doc-card .doc-chips{gap:8px}
+.doc-card .doc-chip{padding:7px 14px;font-size:14.5px}
+body.tabbed:not([data-tab="subjects"]) .hero,
+body.subject-open .hero,body.doctor-open .hero,body.video-open .hero,body.transcript-open .hero{
+ background:none!important;padding-top:var(--bar-h)!important}
+@media(min-width:861px){
+ body.tabbed:not([data-tab="subjects"]) .hero,
+ body.subject-open .hero,body.doctor-open .hero,body.video-open .hero,body.transcript-open .hero{padding-top:0!important}
+ .hero{margin-top:calc(var(--bar-h) * -1)}
+ body.tabbed:not([data-tab="subjects"]) .hero,
+ body.subject-open .hero,body.doctor-open .hero,body.video-open .hero,body.transcript-open .hero{margin-top:0}
+}
+
+/* Bilal 2027-01-02: footer visible on playlist/video pages too;
+   subject title aligned with the cover top; video image not full-bleed;
+   doctor card under a subject is the standard doctor card. */
+body.subject-open footer,body.video-open footer,body.doctor-open footer,body.transcript-open footer{display:flex!important}
+.sp-head{align-items:start!important}
+.sp-info{padding-top:4px}
+.sp-title{font-size:clamp(26px,3.4vw,38px);line-height:1.35}
+.sp-info .doc-card{margin-top:10px;width:100%}
+.vp-thumb,.vp-play{max-width:760px;margin-inline:auto}
+.vp-thumb{width:100%}
