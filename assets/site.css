@@ -1569,3 +1569,14 @@ body.subject-open footer,body.video-open footer,body.doctor-open footer,body.tra
 .sp-vid span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(13.5px*1.55*2);box-sizing:content-box}
 .mat-subject,.mat-item,.mat-year-card{height:100%}
 .skl-card{height:100%}
+
+/* Bilal 2027-01-02: Gmail logo sat below the «صفحة الدكتور وقوائمه»
+   button instead of level with it. Cause: the old .doc-card>div{flex:1}
+   rule stretches the card foot taller than its content, the contact
+   icons centre in that extra height, but the old
+   .doc-card>div>a:last-child{align-self:flex-start} pins the button to
+   the top. The foot takes only its content height now and both sides
+   centre on the same line. */
+.doc-card>.doc-card-foot{flex:none;align-items:center}
+.doc-card>.doc-card-foot>.doc-page-btn{align-self:center}
+.doc-card .contact-icons{align-self:center}
