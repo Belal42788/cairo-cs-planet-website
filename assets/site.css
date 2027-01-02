@@ -1511,3 +1511,32 @@ body.subject-open footer,body.video-open footer,body.doctor-open footer,body.tra
 .sp-info .doc-card{margin-top:10px;width:100%}
 .vp-thumb,.vp-play{max-width:760px;margin-inline:auto}
 .vp-thumb{width:100%}
+
+/* Bilal 2027-01-02: doctor cards all the same height. Subjects are two
+   lines at most (fitDocChips hides the rest behind «ومواد أخرى» inside
+   those two lines), the chips area always reserves exactly two rows,
+   and grid cards stretch to one height instead of each keeping its own. */
+.doc-grid{align-items:stretch}
+.doc-card{height:100%;box-sizing:border-box}
+.doc-card .doc-chip{height:38px;box-sizing:border-box;display:inline-flex;align-items:center;line-height:1.5;white-space:nowrap}
+.doc-card .doc-chips{height:84px;align-content:flex-start;overflow:hidden}
+.doc-card .doc-subjects-empty{visibility:hidden}
+.doc-chip.doc-more{background:#082078;color:#BEF23C;border-color:#082078;font-weight:900}
+.doc-card .ext-badge{font-size:12px;padding:2px 9px;margin:4px 0 2px;white-space:nowrap}
+.doc-card{min-height:383px!important}
+.doc-grid>*{min-width:0}
+.doc-card>*{min-width:0;max-width:100%}
+.doc-card-foot{flex-wrap:nowrap}
+.doc-card .doc-page-btn{white-space:nowrap}
+@media(max-width:640px){.doc-card .doc-page-btn{padding-inline:14px;font-size:13.5px}}
+.doc-ext-row{align-self:flex-start}
+.doc-ext-row .ext-badge{margin:0}
+
+/* Bilal 2027-01-02: filter panel on desktop is one row, not three */
+@media(min-width:861px){
+ .search-dock .filters{flex-direction:row;gap:12px}
+ .search-dock .filters .fwrap{flex:1 1 0;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+ .search-dock .filters .fwrap .sr-only{width:auto;flex:none;font-size:13.5px}
+ .search-dock .filters select{width:100%;min-width:0}
+}
+@media(min-width:861px){.search-dock .filters{max-width:920px;margin-inline:auto}}

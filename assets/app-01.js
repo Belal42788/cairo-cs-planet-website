@@ -143,15 +143,49 @@ function doctorCard(k){
   const e=DOCMAP.get(k)||{name:k,subjects:new Set(),lists:[]};
   return `<article class="doc-card${EXTERNAL_DOCTORS[k]?' ext':''}" data-key="${esc(k)}" data-href="#doctor=${encodeURIComponent(k)}" data-search="${esc(norm(e.name+' '+e.name+' '+[...e.subjects].join(' ')+' '+[...e.subjects].join(' ')+' '+e.lists.map(d=>d.code).join(' ')))}">`+
     `<div class="doc-card-head"><a class="doc-ava-link" href="#doctor=${encodeURIComponent(k)}" aria-label="${'صفحة '+dispName(e.name)}">${docAva(e.name,true)}</a>`+
-    `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(k)}">${esc(titleName(e.name))}</a></h3>${externalBadge(k)}`+
+    `<div class="doc-card-id"><h3><a href="#doctor=${encodeURIComponent(k)}">${esc(titleName(e.name))}</a></h3>`+
     `<p class="doc-lists">${e.lists.length?listsText(e.lists.length):'بيانات تواصل'}</p></div></div>`+
-    /* Bilal 2027-01-02: a doctor who taught many subjects used to stretch
-       his card far beyond his neighbours and wreck the grid. The card
-       shows the first four subjects and a count; his page lists them all. */
-    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}</div></div>`:'')+
+    /* external badge full card width under the head: beside the avatar
+       the long university names spilled out of the card */
+    (externalBadge(k)?`<div class="doc-ext-row">${externalBadge(k)}</div>`:'')+
+    /* Bilal 2027-01-02: subjects take at most two lines on the card, so
+       every card is the same height however many subjects he taught.
+       fitDocChips() hides the overflow and puts a «ومواد أخرى» chip
+       inside those same two lines, never on a line of its own; the
+       doctor page lists them all. */
+    (e.subjects.size?`<div class="doc-subjects"><span class="doc-subjects-label">المواد اللي بيدرسها</span><div class="doc-chips">${[...e.subjects].map(x=>`<span class="doc-chip">${esc(dispSubject(x))}</span>`).join('')}<span class="doc-chip doc-more" hidden>ومواد أخرى</span></div></div>`:'<div class="doc-subjects doc-subjects-empty" aria-hidden="true"><span class="doc-subjects-label">&nbsp;</span><div class="doc-chips"></div></div>')+
     `<div class="doc-card-foot">${contactLinks(k)||''}<a class="doc-page-btn" href="#doctor=${encodeURIComponent(k)}">${isDocName(e.name)?'صفحة الدكتور وقوائمه':'الصفحة والقوائم'}</a></div></article>`;
 }
 window.doctorCard=doctorCard;
+/* Keep subject chips inside two lines: hide whatever spills to a third
+   line and show «ومواد أخرى» in its place, still within the two lines
+   (hiding one more subject if the chip itself would spill). Runs on
+   insert (doctors grid, subject page, video page) and on resize,
+   because how many chips fit depends on the card width. */
+function fitDocChips(root){
+  (root||document).querySelectorAll('.doc-card .doc-chips').forEach(box=>{
+    const chips=[...box.querySelectorAll('.doc-chip:not(.doc-more)')];
+    const more=box.querySelector('.doc-more');
+    if(!chips.length||!box.offsetParent&&box.getClientRects().length===0)return;
+    chips.forEach(c=>c.style.display='');
+    if(more)more.hidden=true;
+    const rows=()=>new Set([...box.children].filter(c=>c.style.display!=='none'&&!c.hidden).map(c=>c.offsetTop)).size;
+    if(rows()<=2)return;
+    if(more)more.hidden=false;
+    for(let i=chips.length-1;i>=0&&rows()>2;i--)chips[i].style.display='none';
+  });
+}
+window.fitDocChips=fitDocChips;
+let fitQueued=false;
+function queueFitDocChips(){
+  if(fitQueued)return;fitQueued=true;
+  requestAnimationFrame(()=>{fitQueued=false;fitDocChips();});
+}
+new MutationObserver(queueFitDocChips).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(queueFitDocChips).observe(document.body,{attributes:true,attributeFilter:['class','data-tab']});
+addEventListener('resize',queueFitDocChips);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queueFitDocChips);
+queueFitDocChips();
 /* whole doctor card clickable, contact icons keep their own action */
 document.addEventListener('click',ev=>{
   if(ev.target.closest('a,button'))return;
