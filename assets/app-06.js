@@ -67,6 +67,22 @@ let VIDEO_DESC={};
     b.textContent=open?'إخفاء الباقي':b.dataset.label;b.setAttribute('aria-expanded',String(open));});
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sp-more-videos');if(!b)return;
     const rest=b.previousElementSibling;if(rest)rest.hidden=false;b.remove();});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('.vp-play,.vp-yt-top');if(!b)return;
+    const page=document.getElementById('videoPage');if(!page||page.hidden)return;
+    const box=page.querySelector('.vp-player');if(!box||box.querySelector('iframe'))return;
+    const vid=box.dataset.vid;if(!/^[A-Za-z0-9_-]{6,20}$/.test(vid||''))return;
+    const f=document.createElement('iframe');
+    f.className='vp-frame';f.title=box.dataset.title||'فيديو يوتيوب';
+    f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(vid)+'?autoplay=1&rel=0&playsinline=1';
+    f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+    box.replaceChildren(f);
+    const cta=page.querySelector('.vp-yt-top');
+    if(cta){cta.disabled=true;cta.querySelector('span').textContent='الفيديو شغال فوق';}
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    f.focus({preventScroll:true});
+  });
   window.__ensureSlots=ensureSlots;
   window.__playlistVideos=function(pid){
     if(pid==='walid-youssef-digital-logic'){
@@ -110,10 +126,15 @@ let VIDEO_DESC={};
       '<a class="vp-transcript" href="#transcript='+o.v+'">نص الفيديو</a></div></section>';
     /* Bilal 2027-01-02: video page like the playlist page — image on the
        right, video details on the left, everything else below. */
-    page.innerHTML=backBtn+'<div class="vp-top"><a class="vp-play" target="_blank" rel="noopener" href="'+ytUrl+'" aria-label="اضغط عشان تشوف الفيديو على يوتيوب"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""></a>'+
+    /* Bilal 2027-01-02: play YouTube videos inside our page instead of
+       sending the student to YouTube. The thumbnail is a light facade;
+       the real player (youtube-nocookie) loads only on tap, so the page
+       stays fast and nothing tracks the student before he presses play. */
+    page.innerHTML=backBtn+'<div class="vp-top"><div class="vp-player" data-vid="'+esc(o.v)+'" data-title="'+esc(o.t)+'"><button type="button" class="vp-play" aria-label="شغّل الفيديو هنا في الصفحة"><img class="vp-thumb" src="https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg" alt=""><span class="vp-play-icon" aria-hidden="true"></span></button></div>'+
       '<div class="vp-head"><h2 class="vp-title">'+esc(o.t)+'</h2>'+
       '<p class="vp-meta">'+esc([o.s,pl?dispSubject(pl.subject):''].filter(Boolean).join(' · '))+'</p>'+
-      '<a class="vp-yt vp-yt-top" target="_blank" rel="noopener" href="'+ytUrl+'"><img class="vp-yt-logo" src="/icons/youtube.svg" alt="يوتيوب"><span>اضغط عشان تشوف الفيديو</span></a></div></div>'+
+      '<button type="button" class="vp-yt vp-yt-top"><img class="vp-yt-logo" src="/icons/youtube.svg" alt=""><span>شغّل الفيديو هنا</span></button>'+
+      '<a class="vp-yt-fallback" target="_blank" rel="noopener" href="'+ytUrl+'">لو المشغّل ما اشتغلش، افتح الفيديو على يوتيوب</a></div></div>'+
       '<div class="vp-sections">'+filesHtml+docCard+descHtml+
       (o.heads&&o.heads.length?'<section class="vp-sec vp-sec-taught"><h3 class="vp-sec-h">في الفيديو ده</h3><div class="taught">'+taughtBlock(o.heads,termsOf(o.heads),'عرض كل اللي اتشرح في الفيديو')+'</div></section>':'')+
       '</div>';
